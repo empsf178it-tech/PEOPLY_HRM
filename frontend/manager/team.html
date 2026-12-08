@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Team — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div>
+        </div>
+        <div class="peoply-panel">
+          <div class="peoply-table-wrap">
+            <table class="peoply-table">
+              <thead><tr><th>Emp ID</th><th>Name</th><th>Email</th><th>Department</th><th>Designation</th><th>Shift</th><th>Status</th></tr></thead>
+              <tbody id="teamBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    (async () => {
+      const user = await PeoplyShell.init({ pageTitle: 'My Team', breadcrumb: 'Manager / My Team', activeNav: 'team', allowedRoles: ['MANAGER', 'SUPER_ADMIN', 'HR_ADMIN'] });
+      if (!user) return;
+      const rows = PeoplyUI.unwrapList(await PeoplyAPI.get('/employees/?my_team=true'));
+      document.getElementById('teamBody').innerHTML = rows.length
+        ? rows.map((e) => `<tr><td class="num-metric fw-semibold">${e.employee_id}</td><td><strong>${PeoplyUI.escapeHtml(e.full_name)}</strong></td><td>${PeoplyUI.escapeHtml(e.email)}</td><td>${PeoplyUI.escapeHtml(e.department_name || '—')}</td><td>${PeoplyUI.escapeHtml(e.designation_title || '—')}</td><td>${PeoplyUI.escapeHtml(e.shift_name || '—')}</td><td>${PeoplyUI.statusBadge(e.employment_status)}</td></tr>`).join('')
+        : '<tr><td colspan="7" class="text-center text-muted py-4">No direct reports found.</td></tr>';
+    })();
+  </script>
+</body>
+</html>
+

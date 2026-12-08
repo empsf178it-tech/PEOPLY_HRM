@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manager Dashboard — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div>
+            <div class="page-breadcrumb" id="pageBreadcrumb"></div>
+            <h1 class="page-title" id="pageTitle"></h1>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="leave-approvals.html" class="btn-peoply">Review Leave Requests</a>
+            <a href="performance.html" class="btn-peoply-outline">Team Performance</a>
+          </div>
+        </div>
+
+        <div class="kpi-strip" id="mgrKpis"></div>
+
+        <div class="row g-3">
+          <div class="col-lg-7">
+            <div class="peoply-panel h-100">
+              <div class="panel-header">
+                <h2 class="panel-title">Pending Team Leave Approvals</h2>
+              </div>
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Action</th></tr></thead>
+                  <tbody id="mgrLeavesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="peoply-panel mb-3">
+              <div class="panel-header"><h2 class="panel-title">Team Leave Calendar</h2></div>
+              <div id="teamLeaveCal"></div>
+            </div>
+            <div class="peoply-panel">
+              <div class="panel-header"><h2 class="panel-title">Direct Reports</h2></div>
+              <div id="teamMembersList"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadMgrDashboard() {
+      const data = await PeoplyAPI.get('/reports/dashboard/');
+      const k = data.kpis || {};
+      const kpis = [
+        { label: 'Team Size', val: k.team_size, icon: 'users' },
+        { label: 'Present Today', val: k.present_today, icon: 'user-check' },
+        { label: 'On Leave', val: k.on_leave_today, icon: 'calendar-off' },
+        { label: 'Pending Approvals', val: k.pending_approvals, icon: 'clock' },
+        { label: 'Avg Team Rating', val: k.avg_team_rating, icon: 'award' },
+      ];
+      document.getElementById('mgrKpis').innerHTML = kpis.map((item) => `
+        <div class="kpi-tile stagger-item">
+          <div><div class="kpi-label">${item.label}</div><div class="kpi-value num-metric" data-count="${item.val || 0}">0</div></div>
+          <div class="kpi-icon"><i data-lucide="${item.icon}"></i></div>
+        </div>`).join('');
+      document.querySelectorAll('[data-count]').forEach((el) => PeoplyUI.countUp(el, el.dataset.count));
+
+      const leaves = data.pending_leave_approvals || [];
+      document.getElementById('mgrLeavesBody').innerHTML = leaves.length
+        ? leaves.map((l) => `
+          <tr>
+            <td><strong>${PeoplyUI.escapeHtml(l.employee__full_name)}</strong></td>
+            <td>${PeoplyUI.escapeHtml(l.leave_type__name)}</td>
+            <td>${PeoplyUI.formatDate(l.start_date)} – ${PeoplyUI.formatDate(l.end_date)}</td>
+            <td class="num-metric">${l.total_days}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-success me-1" onclick="actMgrLeave(${l.id}, 'approve')">Approve</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="actMgrLeave(${l.id}, 'reject')">Reject</button>
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="5" class="text-center text-muted py-4">All caught up! No pending requests.</td></tr>';
+
+      const cal = data.team_leave_calendar || [];
+      document.getElementById('teamLeaveCal').innerHTML = cal.length
+        ? cal.map((c) => `<div class="py-2 border-bottom d-flex justify-content-between"><span>${PeoplyUI.escapeHtml(c.employee__full_name)} (${c.leave_type__name})</span><small>${PeoplyUI.formatDate(c.start_date)} – ${PeoplyUI.formatDate(c.end_date)}</small></div>`).join('')
+        : '<div class="text-muted">No upcoming team leaves.</div>';
+
+      const members = data.team_members || [];
+      document.getElementById('teamMembersList').innerHTML = members.length
+        ? members.map((m) => `<div class="py-2 border-bottom d-flex justify-content-between align-items-center"><div><div class="fw-medium">${PeoplyUI.escapeHtml(m.full_name)}</div><small class="text-muted">${PeoplyUI.escapeHtml(m.designation__title || '')}</small></div><span class="badge bg-light text-dark border">${m.employee_id}</span></div>`).join('')
+        : '<div class="text-muted">No direct reports assigned.</div>';
+
+      lucide.createIcons();
+    }
+
+    async function actMgrLeave(id, action) {
+      try {
+        await PeoplyAPI.post(`/leaves/requests/${id}/${action}/`, {});
+        PeoplyUI.toast(`Leave request ${action}d.`, 'success');
+        loadMgrDashboard();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    }
+
+    (async () => {
+      const user = await PeoplyShell.init({
+        pageTitle: 'Manager Dashboard',
+        breadcrumb: 'PEOPLY / Manager Workspace',
+        activeNav: 'dashboard',
+        allowedRoles: ['MANAGER', 'SUPER_ADMIN', 'HR_ADMIN'],
+      });
+      if (user) loadMgrDashboard();
+    })();
+  </script>
+</body>
+</html>
+

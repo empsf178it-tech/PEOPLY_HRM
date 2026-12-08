@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance Management — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div>
+          <button class="btn-peoply" data-bs-toggle="modal" data-bs-target="#goalModal">Assign Goal / KPI</button>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="peoply-panel">
+              <div class="panel-header"><h2 class="panel-title">Employee Goals & KPIs</h2></div>
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Employee</th><th>Goal</th><th>Progress</th><th>Status</th></tr></thead>
+                  <tbody id="goalsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="peoply-panel">
+              <div class="panel-header"><h2 class="panel-title">Performance Reviews</h2></div>
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Employee</th><th>Period</th><th>Rating</th><th>Reviewer</th></tr></thead>
+                  <tbody id="reviewsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal fade" id="goalModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="goalForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">Assign Goal</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label">Employee *</label><select class="form-select" name="employee" id="goalEmpSelect" required></select></div>
+          <div class="mb-3"><label class="form-label">Goal Title *</label><input class="form-control" name="title" required></div>
+          <div class="mb-3"><label class="form-label">KPI Metric</label><input class="form-control" name="kpi_metric"></div>
+          <div class="mb-3"><label class="form-label">Target Date *</label><input type="date" class="form-control" name="target_date" required></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn-peoply">Save Goal</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadPerf() {
+      const [goals, revs, emps] = await Promise.all([
+        PeoplyAPI.get('/performance/goals/'),
+        PeoplyAPI.get('/performance/reviews/'),
+        PeoplyAPI.get('/employees/'),
+      ]);
+      document.getElementById('goalsBody').innerHTML = PeoplyUI.unwrapList(goals).map((g) => `<tr><td><strong>${PeoplyUI.escapeHtml(g.employee_name)}</strong></td><td>${PeoplyUI.escapeHtml(g.title)}</td><td class="num-metric">${g.progress_percent}%</td><td>${PeoplyUI.statusBadge(g.status)}</td></tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted py-3">No goals yet.</td></tr>';
+      document.getElementById('reviewsBody').innerHTML = PeoplyUI.unwrapList(revs).map((r) => `<tr><td><strong>${PeoplyUI.escapeHtml(r.employee_name)}</strong></td><td>${PeoplyUI.escapeHtml(r.review_period)}</td><td class="num-metric fw-semibold">${r.rating} / 5</td><td>${PeoplyUI.escapeHtml(r.reviewer_name || '—')}</td></tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted py-3">No reviews yet.</td></tr>';
+      document.getElementById('goalEmpSelect').innerHTML = PeoplyUI.unwrapList(emps).map((e) => `<option value="${e.id}">${PeoplyUI.escapeHtml(e.full_name)}</option>`).join('');
+    }
+    document.getElementById('goalForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await PeoplyAPI.post('/performance/goals/', Object.fromEntries(new FormData(e.target).entries()));
+      bootstrap.Modal.getInstance(document.getElementById('goalModal')).hide();
+      e.target.reset(); PeoplyUI.toast('Goal assigned.'); loadPerf();
+    });
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'Performance Management', breadcrumb: 'Talent & Pay / Performance', activeNav: 'performance', allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'] });
+      if (u) loadPerf();
+    })();
+  </script>
+</body>
+</html>
+

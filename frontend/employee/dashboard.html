@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Dashboard — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div>
+            <div class="page-breadcrumb" id="pageBreadcrumb"></div>
+            <h1 class="page-title" id="pageTitle"></h1>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="apply-leave.html" class="btn-peoply"><i data-lucide="calendar-plus" style="width:16px;"></i> Apply Leave</a>
+            <a href="payslips.html" class="btn-peoply-outline"><i data-lucide="file-text" style="width:16px;"></i> Payslips</a>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-lg-5">
+            <div class="peoply-panel h-100" style="border-left:4px solid var(--forest-green);">
+              <div class="panel-header">
+                <h2 class="panel-title">Today's Attendance</h2>
+                <span id="todayAttBadge"></span>
+              </div>
+              <div class="d-flex justify-content-between mb-3">
+                <div><div class="text-muted" style="font-size:12px;">Check-in</div><div class="num-metric fs-5" id="ciTime">—</div></div>
+                <div><div class="text-muted" style="font-size:12px;">Check-out</div><div class="num-metric fs-5" id="coTime">—</div></div>
+                <div><div class="text-muted" style="font-size:12px;">Hours</div><div class="num-metric fs-5" id="workHrs">0.0</div></div>
+              </div>
+              <div class="d-flex flex-wrap gap-2" id="attActionBtns"></div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="peoply-panel h-100">
+              <div class="panel-header"><h2 class="panel-title">Leave Balances</h2></div>
+              <div class="row g-2" id="leaveBalancesGrid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-lg-7">
+            <div class="peoply-panel mb-3">
+              <div class="panel-header">
+                <h2 class="panel-title">Recent Leave Requests</h2>
+                <a href="leave-history.html" class="text-decoration-none" style="font-size:12.5px;">View history</a>
+              </div>
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Leave Type</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+                  <tbody id="empLeavesBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="peoply-panel">
+              <div class="panel-header"><h2 class="panel-title">Company Announcements</h2></div>
+              <div id="empAnnouncements"></div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="peoply-panel mb-3" id="payslipShortcutPanel"></div>
+            <div class="peoply-panel">
+              <div class="panel-header"><h2 class="panel-title">Upcoming Holidays</h2></div>
+              <div id="empHolidays"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadEmpDashboard() {
+      const data = await PeoplyAPI.get('/reports/dashboard/');
+      const att = data.today_attendance || {};
+      document.getElementById('todayAttBadge').innerHTML = PeoplyUI.statusBadge(att.status);
+      document.getElementById('ciTime').textContent = PeoplyUI.formatTime(att.check_in);
+      document.getElementById('coTime').textContent = PeoplyUI.formatTime(att.check_out);
+      document.getElementById('workHrs').textContent = (att.working_hours || 0).toFixed(2);
+
+      const btns = document.getElementById('attActionBtns');
+      if (!att.checked_in) {
+        btns.innerHTML = `<button class="btn-peoply" onclick="attAction('check_in')">Check In Now</button>`;
+      } else if (!att.checked_out) {
+        btns.innerHTML = `
+          <button class="btn-peoply-outline" onclick="attAction('toggle_break')">${att.on_break ? 'End Break' : 'Start Break'}</button>
+          <button class="btn-peoply-gold" onclick="attAction('check_out')">Check Out</button>
+        `;
+      } else {
+        btns.innerHTML = `<span class="text-muted" style="font-size:13px;">Shift completed for today.</span>`;
+      }
+
+      document.getElementById('leaveBalancesGrid').innerHTML = (data.leave_balances || []).map((b) => `
+        <div class="col-sm-4">
+          <div class="p-3 rounded" style="background:var(--bg-surface-alt);">
+            <div class="text-muted" style="font-size:12px;">${PeoplyUI.escapeHtml(b.leave_type__name)}</div>
+            <div class="num-metric fs-4">${b.remaining_days} <span style="font-size:12px;color:var(--text-muted);">/ ${b.allocated_days}</span></div>
+          </div>
+        </div>
+      `).join('');
+
+      const leaves = data.recent_leave_requests || [];
+      document.getElementById('empLeavesBody').innerHTML = leaves.length
+        ? leaves.map((l) => `<tr><td>${PeoplyUI.escapeHtml(l.leave_type__name)}</td><td>${PeoplyUI.formatDate(l.start_date)} – ${PeoplyUI.formatDate(l.end_date)}</td><td class="num-metric">${l.total_days}</td><td>${PeoplyUI.statusBadge(l.status)}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="text-center text-muted py-3">No leave requests yet.</td></tr>';
+
+      const ps = data.latest_payslip;
+      document.getElementById('payslipShortcutPanel').innerHTML = ps
+        ? `<div class="panel-header"><h2 class="panel-title">Latest Payslip</h2>${PeoplyUI.statusBadge(ps.status)}</div>
+           <div class="d-flex justify-content-between align-items-center">
+             <div><div class="text-muted" style="font-size:12px;">Period ${String(ps.month).padStart(2,'0')}/${ps.year}</div><div class="num-metric fs-4">${PeoplyUI.formatCurrency(ps.net_salary)}</div></div>
+             <button class="btn-peoply" onclick="PeoplyAPI.download('/payroll/records/${ps.id}/download_payslip/', 'payslip_${ps.month}_${ps.year}.pdf')">Download PDF</button>
+           </div>`
+        : '<div class="panel-header"><h2 class="panel-title">Latest Payslip</h2></div><div class="text-muted">No payslips generated yet.</div>';
+
+      document.getElementById('empHolidays').innerHTML = (data.upcoming_holidays || []).map((h) => `
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span>${PeoplyUI.escapeHtml(h.name)}</span>
+          <span class="num-metric" style="font-size:12.5px;">${PeoplyUI.formatDate(h.date)}</span>
+        </div>`).join('') || '<div class="text-muted">No upcoming holidays.</div>';
+
+      document.getElementById('empAnnouncements').innerHTML = (data.announcements || []).map((a) => `
+        <div class="py-2 border-bottom d-flex justify-content-between align-items-center">
+          <span class="fw-medium">${PeoplyUI.escapeHtml(a.title)}</span>
+          <small class="text-muted">${PeoplyUI.formatDate(a.created_at)}</small>
+        </div>`).join('') || '<div class="text-muted">No announcements.</div>';
+
+      lucide.createIcons();
+    }
+
+    async function attAction(ep) {
+      try {
+        await PeoplyAPI.post(`/attendance/logs/${ep}/`, {});
+        PeoplyUI.toast('Attendance updated.', 'success');
+        loadEmpDashboard();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    }
+
+    (async () => {
+      const user = await PeoplyShell.init({
+        pageTitle: 'My Workspace',
+        breadcrumb: 'PEOPLY / Employee Self-Service',
+        activeNav: 'dashboard',
+      });
+      if (user) {
+        document.getElementById('pageTitle').textContent = `Welcome, ${user.full_name.split(' ')[0]}`;
+        loadEmpDashboard();
+      }
+    })();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div>
+            <div class="page-breadcrumb" id="pageBreadcrumb"></div>
+            <h1 class="page-title" id="pageTitle"></h1>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="employees.html" class="btn-peoply"><i data-lucide="user-plus" style="width:16px;"></i> Add Employee</a>
+            <a href="payroll.html" class="btn-peoply-outline"><i data-lucide="wallet" style="width:16px;"></i> Run Payroll</a>
+            <a href="reports.html" class="btn-peoply-outline"><i data-lucide="file-spreadsheet" style="width:16px;"></i> Reports</a>
+          </div>
+        </div>
+
+        <div class="kpi-strip" id="adminKpis"></div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-lg-8">
+            <div class="peoply-panel h-100">
+              <div class="panel-header">
+                <h2 class="panel-title">7-Day Attendance Overview</h2>
+                <span class="text-muted" style="font-size:12px;">Present vs Late</span>
+              </div>
+              <div style="height:260px;"><canvas id="attendanceChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="peoply-panel h-100">
+              <div class="panel-header">
+                <h2 class="panel-title">Department Distribution</h2>
+              </div>
+              <div style="height:260px;"><canvas id="deptChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-lg-7">
+            <div class="peoply-panel h-100">
+              <div class="panel-header">
+                <h2 class="panel-title">Pending Leave Approvals</h2>
+                <a href="leaves.html" class="text-decoration-none" style="font-size:12.5px;color:var(--forest-green);">View all</a>
+              </div>
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="pendingLeavesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="peoply-panel mb-3">
+              <div class="panel-header">
+                <h2 class="panel-title">Upcoming Holidays</h2>
+                <a href="shifts-holidays.html" class="text-decoration-none" style="font-size:12.5px;color:var(--forest-green);">Calendar</a>
+              </div>
+              <div id="upcomingHolidaysList"></div>
+            </div>
+            <div class="peoply-panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Recent System Activity</h2>
+              </div>
+              <div id="recentActivityList" style="max-height:220px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/vendor/chart.umd.min.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    let attChartInstance, deptChartInstance;
+
+    async function loadDashboard() {
+      const data = await PeoplyAPI.get('/reports/dashboard/');
+      const k = data.kpis || {};
+      const kpiItems = [
+        { label: 'Total Employees', val: k.total_employees, icon: 'users' },
+        { label: 'Present Today', val: k.present_today, icon: 'user-check' },
+        { label: 'Absent Today', val: k.absent_today, icon: 'user-x' },
+        { label: 'On Leave', val: k.on_leave_today, icon: 'calendar-off' },
+        { label: 'New Joiners (30d)', val: k.new_joiners, icon: 'sparkles' },
+        { label: 'Open Positions', val: k.open_positions, icon: 'briefcase' },
+      ];
+      document.getElementById('adminKpis').innerHTML = kpiItems.map((item) => `
+        <div class="kpi-tile stagger-item">
+          <div>
+            <div class="kpi-label">${item.label}</div>
+            <div class="kpi-value num-metric" data-count="${item.val || 0}">0</div>
+          </div>
+          <div class="kpi-icon"><i data-lucide="${item.icon}"></i></div>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-count]').forEach((el) => PeoplyUI.countUp(el, el.dataset.count));
+
+      // Attendance Chart
+      const attCtx = document.getElementById('attendanceChart');
+      if (attChartInstance) attChartInstance.destroy();
+      attChartInstance = new Chart(attCtx, {
+        type: 'bar',
+        data: {
+          labels: (data.attendance_overview || []).map((x) => x.date),
+          datasets: [
+            { label: 'Present', data: (data.attendance_overview || []).map((x) => x.present), backgroundColor: '#193B35', borderRadius: 6 },
+            { label: 'Late', data: (data.attendance_overview || []).map((x) => x.late), backgroundColor: '#C6A77B', borderRadius: 6 },
+          ],
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
+      });
+
+      // Dept Chart
+      const deptCtx = document.getElementById('deptChart');
+      if (deptChartInstance) deptChartInstance.destroy();
+      deptChartInstance = new Chart(deptCtx, {
+        type: 'doughnut',
+        data: {
+          labels: (data.department_distribution || []).map((d) => d.name),
+          datasets: [{
+            data: (data.department_distribution || []).map((d) => d.count),
+            backgroundColor: ['#193B35', '#C6A77B', '#4A7268', '#8B9891', '#252D2A'],
+            borderWidth: 0,
+          }],
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom' } } },
+      });
+
+      // Pending Leaves
+      const leaves = data.pending_leave_approvals || [];
+      document.getElementById('pendingLeavesBody').innerHTML = leaves.length
+        ? leaves.map((l) => `
+          <tr>
+            <td><div class="fw-semibold">${PeoplyUI.escapeHtml(l.employee__full_name)}</div><small class="text-muted">${l.employee__employee_id}</small></td>
+            <td>${PeoplyUI.escapeHtml(l.leave_type__name)}</td>
+            <td>${PeoplyUI.formatDate(l.start_date)} – ${PeoplyUI.formatDate(l.end_date)}</td>
+            <td class="num-metric">${l.total_days}</td>
+            <td>${PeoplyUI.statusBadge(l.status)}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-success me-1" onclick="actLeave(${l.id}, 'approve')">Approve</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="actLeave(${l.id}, 'reject')">Reject</button>
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="6" class="text-center text-muted py-4">No pending leave approvals.</td></tr>';
+
+      // Holidays
+      const holidays = data.upcoming_holidays || [];
+      document.getElementById('upcomingHolidaysList').innerHTML = holidays.length
+        ? holidays.map((h) => `
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div><div class="fw-medium">${PeoplyUI.escapeHtml(h.name)}</div><small class="text-muted">${h.holiday_type}</small></div>
+            <span class="num-metric" style="font-size:12.5px;">${PeoplyUI.formatDate(h.date)}</span>
+          </div>`).join('')
+        : '<div class="text-muted">No upcoming holidays.</div>';
+
+      // Recent Activities
+      const acts = data.recent_activities || [];
+      document.getElementById('recentActivityList').innerHTML = acts.length
+        ? acts.map((a) => `
+          <div class="py-2 border-bottom" style="font-size:12.5px;">
+            <div class="fw-medium">${PeoplyUI.escapeHtml(a.description)}</div>
+            <small class="text-muted">${PeoplyUI.escapeHtml(a.user__full_name || 'System')} • ${PeoplyUI.formatDate(a.created_at)}</small>
+          </div>`).join('')
+        : '<div class="text-muted">No recent activity.</div>';
+
+      lucide.createIcons();
+    }
+
+    async function actLeave(id, action) {
+      try {
+        await PeoplyAPI.post(`/leaves/requests/${id}/${action}/`, {});
+        PeoplyUI.toast(`Leave request ${action}d.`, 'success');
+        loadDashboard();
+      } catch (err) {
+        PeoplyUI.toast(err.message, 'error');
+      }
+    }
+
+    (async () => {
+      const user = await PeoplyShell.init({
+        pageTitle: 'Executive HR Dashboard',
+        breadcrumb: 'PEOPLY / Overview',
+        activeNav: 'dashboard',
+        allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'],
+      });
+      if (user) loadDashboard();
+    })();
+  </script>
+</body>
+</html>
+

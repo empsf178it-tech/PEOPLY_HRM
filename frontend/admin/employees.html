@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employees — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div>
+            <div class="page-breadcrumb" id="pageBreadcrumb"></div>
+            <h1 class="page-title" id="pageTitle"></h1>
+          </div>
+          <button class="btn-peoply" data-bs-toggle="modal" data-bs-target="#addEmpModal">
+            <i data-lucide="user-plus" style="width:16px;"></i> Add Employee
+          </button>
+        </div>
+
+        <div class="peoply-panel mb-3">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-4"><input type="text" id="empSearch" class="form-control" placeholder="Search by ID, name, email..."></div>
+            <div class="col-md-3"><select id="deptFilter" class="form-select"><option value="">All Departments</option></select></div>
+            <div class="col-md-3">
+              <select id="statusFilter" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="ONBOARDING">Onboarding</option>
+                <option value="OFFBOARDED">Offboarded</option>
+              </select>
+            </div>
+            <div class="col-md-2"><button class="btn-peoply-outline w-100 justify-content-center" onclick="loadEmployees()">Filter</button></div>
+          </div>
+        </div>
+
+        <div class="peoply-panel">
+          <div class="peoply-table-wrap">
+            <table class="peoply-table">
+              <thead>
+                <tr><th>Emp ID</th><th>Employee</th><th>Department</th><th>Designation</th><th>Manager</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="empTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Employee Modal -->
+  <div class="modal fade" id="addEmpModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <form class="modal-content" id="addEmpForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">Add New Employee</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Full Name *</label><input class="form-control" name="full_name" required></div>
+            <div class="col-md-6"><label class="form-label">Work Email *</label><input type="email" class="form-control" name="email" required></div>
+            <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone"></div>
+            <div class="col-md-6"><label class="form-label">Joining Date *</label><input type="date" class="form-control" name="joining_date" required></div>
+            <div class="col-md-6"><label class="form-label">Department</label><select class="form-select" name="department" id="modalDeptSelect"></select></div>
+            <div class="col-md-6"><label class="form-label">Designation</label><select class="form-select" name="designation" id="modalDesigSelect"></select></div>
+            <div class="col-md-6"><label class="form-label">Reporting Manager</label><select class="form-select" name="reporting_manager" id="modalMgrSelect"><option value="">None</option></select></div>
+            <div class="col-md-6">
+              <label class="form-label">System Role</label>
+              <select class="form-select" name="user_role">
+                <option value="EMPLOYEE">Employee</option>
+                <option value="MANAGER">Manager</option>
+                <option value="HR_ADMIN">HR Admin</option>
+                <option value="SUPER_ADMIN">Super Admin</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Employment Type</label>
+              <select class="form-select" name="employment_type">
+                <option value="FULL_TIME">Full Time</option>
+                <option value="PART_TIME">Part Time</option>
+                <option value="CONTRACT">Contract</option>
+                <option value="INTERN">Intern</option>
+              </select>
+            </div>
+            <div class="col-md-6"><label class="form-label">Initial Password</label><input type="text" class="form-control" name="initial_password" value="Peoply@123"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-peoply-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn-peoply">Create Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadMeta() {
+      const [depts, desigs, emps] = await Promise.all([
+        PeoplyAPI.get('/departments/list/'),
+        PeoplyAPI.get('/departments/designations/'),
+        PeoplyAPI.get('/employees/'),
+      ]);
+      const dList = PeoplyUI.unwrapList(depts);
+      const desList = PeoplyUI.unwrapList(desigs);
+      const eList = PeoplyUI.unwrapList(emps);
+
+      const df = document.getElementById('deptFilter');
+      const md = document.getElementById('modalDeptSelect');
+      dList.forEach((d) => {
+        df.innerHTML += `<option value="${d.id}">${PeoplyUI.escapeHtml(d.name)}</option>`;
+        md.innerHTML += `<option value="${d.id}">${PeoplyUI.escapeHtml(d.name)}</option>`;
+      });
+      const mdes = document.getElementById('modalDesigSelect');
+      mdes.innerHTML = '<option value="">Select</option>' + desList.map((d) => `<option value="${d.id}">${PeoplyUI.escapeHtml(d.title)}</option>`).join('');
+      const mmgr = document.getElementById('modalMgrSelect');
+      eList.forEach((e) => { mmgr.innerHTML += `<option value="${e.id}">${PeoplyUI.escapeHtml(e.full_name)} (${e.employee_id})</option>`; });
+    }
+
+    async function loadEmployees() {
+      const q = document.getElementById('empSearch').value.trim();
+      const dept = document.getElementById('deptFilter').value;
+      const st = document.getElementById('statusFilter').value;
+      const params = new URLSearchParams();
+      if (q) params.set('search', q);
+      if (dept) params.set('department', dept);
+      if (st) params.set('employment_status', st);
+
+      const res = await PeoplyAPI.get(`/employees/?${params.toString()}`);
+      const rows = PeoplyUI.unwrapList(res);
+      document.getElementById('empTableBody').innerHTML = rows.length
+        ? rows.map((e) => `
+          <tr>
+            <td class="num-metric fw-semibold">${PeoplyUI.escapeHtml(e.employee_id)}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-circle">${e.profile_photo ? `<img src="${e.profile_photo}">` : PeoplyUI.initials(e.full_name)}</div>
+                <div><div class="fw-semibold">${PeoplyUI.escapeHtml(e.full_name)}</div><small class="text-muted">${PeoplyUI.escapeHtml(e.email)}</small></div>
+              </div>
+            </td>
+            <td>${PeoplyUI.escapeHtml(e.department_name || '—')}</td>
+            <td>${PeoplyUI.escapeHtml(e.designation_title || '—')}</td>
+            <td>${PeoplyUI.escapeHtml(e.manager_name || '—')}</td>
+            <td>${PeoplyUI.formatDate(e.joining_date)}</td>
+            <td>${PeoplyUI.statusBadge(e.employment_status)}</td>
+            <td>
+              <a href="employee-profile.html?id=${e.id}" class="btn btn-sm btn-outline-secondary me-1">View</a>
+              ${e.employment_status !== 'OFFBOARDED' ? `<button class="btn btn-sm btn-outline-danger" onclick="offboardEmp(${e.id})">Offboard</button>` : ''}
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" class="text-center text-muted py-4">No employees match your filters.</td></tr>';
+    }
+
+    async function offboardEmp(id) {
+      if (!confirm('Offboard this employee and deactivate their account?')) return;
+      try {
+        await PeoplyAPI.post(`/employees/${id}/offboard/`, { offboarding_reason: 'Offboarded by HR' });
+        PeoplyUI.toast('Employee offboarded.', 'success');
+        loadEmployees();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    }
+
+    document.getElementById('addEmpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      if (!payload.reporting_manager) delete payload.reporting_manager;
+      if (!payload.designation) delete payload.designation;
+      if (!payload.department) delete payload.department;
+      try {
+        await PeoplyAPI.post('/employees/', payload);
+        bootstrap.Modal.getInstance(document.getElementById('addEmpModal')).hide();
+        e.target.reset();
+        PeoplyUI.toast('Employee added successfully.', 'success');
+        loadEmployees();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+
+    document.getElementById('empSearch').addEventListener('keyup', (e) => { if (e.key === 'Enter') loadEmployees(); });
+
+    (async () => {
+      const user = await PeoplyShell.init({
+        pageTitle: 'Employee Directory',
+        breadcrumb: 'Workforce / Employees',
+        activeNav: 'employees',
+        allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'],
+      });
+      if (user) { await loadMeta(); await loadEmployees(); }
+    })();
+  </script>
+</body>
+</html>
+

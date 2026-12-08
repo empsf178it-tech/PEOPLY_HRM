@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header"><div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div></div>
+        <div class="row g-3">
+          <div class="col-lg-4"><div class="peoply-panel" id="mySummaryCard"></div></div>
+          <div class="col-lg-8">
+            <form class="peoply-panel" id="myProfileForm">
+              <div class="panel-header"><h2 class="panel-title">Update Contact & Emergency Info</h2></div>
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone" id="pPhone"></div>
+                <div class="col-md-6"><label class="form-label">Profile Photo</label><input type="file" class="form-control" id="pPhoto" accept="image/*"></div>
+                <div class="col-12"><label class="form-label">Address</label><textarea class="form-control" name="address" id="pAddress" rows="2"></textarea></div>
+                <div class="col-md-4"><label class="form-label">Emergency Contact</label><input class="form-control" name="emergency_contact_name" id="pEmName"></div>
+                <div class="col-md-4"><label class="form-label">Relation</label><input class="form-control" name="emergency_contact_relation" id="pEmRel"></div>
+                <div class="col-md-4"><label class="form-label">Emergency Phone</label><input class="form-control" name="emergency_contact_phone" id="pEmPhone"></div>
+              </div>
+              <button type="submit" class="btn-peoply mt-3">Save Changes</button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    let myEmpId;
+    async function loadMyProfile(user) {
+      if (!user.employee_id) return;
+      myEmpId = user.employee_id;
+      const e = await PeoplyAPI.get(`/employees/${myEmpId}/`);
+      document.getElementById('mySummaryCard').innerHTML = `
+        <div class="text-center mb-3">
+          <div class="avatar-circle mx-auto mb-2" style="width:68px;height:68px;font-size:22px;">${e.profile_photo ? `<img src="${e.profile_photo}">` : PeoplyUI.initials(e.full_name)}</div>
+          <h2 class="h5 mb-0">${PeoplyUI.escapeHtml(e.full_name)}</h2>
+          <div class="text-muted" style="font-size:13px;">${PeoplyUI.escapeHtml(e.designation_title || '—')}</div>
+          <span class="badge bg-light text-dark border mt-1 num-metric">${e.employee_id}</span>
+        </div>
+        <div class="border-top pt-3" style="font-size:13px;">
+          <div class="d-flex justify-content-between py-1"><span class="text-muted">Department</span><strong>${PeoplyUI.escapeHtml(e.department_name || '—')}</strong></div>
+          <div class="d-flex justify-content-between py-1"><span class="text-muted">Manager</span><strong>${PeoplyUI.escapeHtml(e.manager_name || '—')}</strong></div>
+          <div class="d-flex justify-content-between py-1"><span class="text-muted">Joined</span><strong>${PeoplyUI.formatDate(e.joining_date)}</strong></div>
+          <div class="d-flex justify-content-between py-1"><span class="text-muted">Bank</span><strong>${PeoplyUI.escapeHtml(e.bank_name || '—')}</strong></div>
+        </div>`;
+      document.getElementById('pPhone').value = e.phone || '';
+      document.getElementById('pAddress').value = e.address || '';
+      document.getElementById('pEmName').value = e.emergency_contact_name || '';
+      document.getElementById('pEmRel').value = e.emergency_contact_relation || '';
+      document.getElementById('pEmPhone').value = e.emergency_contact_phone || '';
+    }
+    document.getElementById('myProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!myEmpId) return;
+      const fd = new FormData(e.target);
+      const photo = document.getElementById('pPhoto').files[0];
+      if (photo) fd.append('profile_photo', photo);
+      try {
+        await PeoplyAPI.patch(`/employees/${myEmpId}/`, fd);
+        PeoplyUI.toast('Profile updated.');
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'My Profile', breadcrumb: 'Self Service / Profile', activeNav: 'profile' });
+      if (u) loadMyProfile(u);
+    })();
+  </script>
+</body>
+</html>
+

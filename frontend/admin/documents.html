@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documents — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div>
+          <button class="btn-peoply" data-bs-toggle="modal" data-bs-target="#docModal">Upload Document</button>
+        </div>
+        <div class="peoply-panel">
+          <div class="peoply-table-wrap">
+            <table class="peoply-table">
+              <thead><tr><th>Employee</th><th>Title</th><th>Category</th><th>Expiry Date</th><th>Actions</th></tr></thead>
+              <tbody id="docsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="modal fade" id="docModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="docForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">Upload Employee Document</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label">Employee *</label><select class="form-select" name="employee" id="docEmpSelect" required></select></div>
+          <div class="mb-3"><label class="form-label">Document Title *</label><input class="form-control" name="title" required></div>
+          <div class="mb-3">
+            <label class="form-label">Category *</label>
+            <select class="form-select" name="category">
+              <option value="OFFER_LETTER">Offer Letter</option>
+              <option value="APPOINTMENT_LETTER">Appointment Letter</option>
+              <option value="CONTRACT">Employment Contract</option>
+              <option value="ID_PROOF">Identity Document</option>
+              <option value="CERTIFICATE">Certificate</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <div class="mb-3"><label class="form-label">Expiry Date (optional)</label><input type="date" class="form-control" name="expiry_date"></div>
+          <div class="mb-3"><label class="form-label">File (PDF/DOC/Image, max 10MB) *</label><input type="file" class="form-control" name="file" required></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn-peoply">Upload</button></div>
+      </form>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadDocs() {
+      const [docs, emps] = await Promise.all([PeoplyAPI.get('/documents/'), PeoplyAPI.get('/employees/')]);
+      document.getElementById('docsBody').innerHTML = PeoplyUI.unwrapList(docs).map((d) => `
+        <tr>
+          <td><strong>${PeoplyUI.escapeHtml(d.employee_name)}</strong> <small class="text-muted">${d.employee_code}</small></td>
+          <td>${PeoplyUI.escapeHtml(d.title)}</td>
+          <td>${PeoplyUI.statusBadge(d.category)}</td>
+          <td>${d.expiry_date ? `${PeoplyUI.formatDate(d.expiry_date)} ${d.is_expired ? '<span class="badge bg-danger">Expired</span>' : ''}` : 'No expiry'}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-secondary me-1" onclick="PeoplyAPI.download('/documents/${d.id}/download/', '${PeoplyUI.escapeHtml(d.title)}')">Download</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="delDoc(${d.id})">Delete</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted py-4">No documents uploaded.</td></tr>';
+      document.getElementById('docEmpSelect').innerHTML = PeoplyUI.unwrapList(emps).map((e) => `<option value="${e.id}">${PeoplyUI.escapeHtml(e.full_name)}</option>`).join('');
+    }
+    async function delDoc(id) {
+      if (!confirm('Delete document?')) return;
+      await PeoplyAPI.del(`/documents/${id}/`); PeoplyUI.toast('Document deleted.'); loadDocs();
+    }
+    document.getElementById('docForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      if (!fd.get('expiry_date')) fd.delete('expiry_date');
+      try {
+        await PeoplyAPI.post('/documents/', fd);
+        bootstrap.Modal.getInstance(document.getElementById('docModal')).hide();
+        e.target.reset(); PeoplyUI.toast('Document uploaded.'); loadDocs();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'Document Management', breadcrumb: 'Talent & Pay / Documents', activeNav: 'documents', allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'] });
+      if (u) loadDocs();
+    })();
+  </script>
+</body>
+</html>
+

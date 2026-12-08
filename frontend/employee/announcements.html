@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Announcements — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header"><div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div></div>
+        <div class="row g-3">
+          <div class="col-lg-7"><div class="peoply-panel"><div class="panel-header"><h2 class="panel-title">Company Announcements</h2></div><div id="empAnnList"></div></div></div>
+          <div class="col-lg-5"><div class="peoply-panel"><div class="panel-header"><h2 class="panel-title">My Notifications</h2></div><div id="empNotifList"></div></div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'Announcements & Notifications', breadcrumb: 'Self Service / Announcements', activeNav: 'announcements' });
+      if (!u) return;
+      const [anns, notifs] = await Promise.all([PeoplyAPI.get('/notifications/announcements/'), PeoplyAPI.get('/notifications/items/')]);
+      document.getElementById('empAnnList').innerHTML = PeoplyUI.unwrapList(anns).map((a) => `<div class="py-3 border-bottom"><div class="d-flex justify-content-between mb-1"><strong>${PeoplyUI.escapeHtml(a.title)}</strong>${PeoplyUI.statusBadge(a.priority)}</div><p class="mb-1 text-muted" style="font-size:13px;">${PeoplyUI.escapeHtml(a.content)}</p><small class="text-muted">${PeoplyUI.formatDate(a.created_at)}</small></div>`).join('') || '<div class="text-muted">No announcements.</div>';
+      document.getElementById('empNotifList').innerHTML = PeoplyUI.unwrapList(notifs).map((n) => `<div class="py-2 border-bottom"><strong>${PeoplyUI.escapeHtml(n.title)}</strong><div class="text-muted" style="font-size:12.5px;">${PeoplyUI.escapeHtml(n.message)}</div></div>`).join('') || '<div class="text-muted">No notifications.</div>';
+    })();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Payslips — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header"><div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div></div>
+        <div class="peoply-panel">
+          <div class="peoply-table-wrap">
+            <table class="peoply-table">
+              <thead><tr><th>Period</th><th>Gross Salary</th><th>Deductions</th><th>Net Salary</th><th>Status</th><th>Payslip</th></tr></thead>
+              <tbody id="myPayslipsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'My Payslips', breadcrumb: 'Self Service / Payslips', activeNav: 'my-payslips' });
+      if (!u) return;
+      const rows = PeoplyUI.unwrapList(await PeoplyAPI.get('/payroll/records/'));
+      document.getElementById('myPayslipsBody').innerHTML = rows.length
+        ? rows.map((r) => `<tr><td class="num-metric fw-semibold">${String(r.month).padStart(2,'0')}/${r.year}</td><td class="num-metric">${PeoplyUI.formatCurrency(r.gross_salary)}</td><td class="num-metric">${PeoplyUI.formatCurrency(r.total_deductions)}</td><td class="num-metric fw-semibold">${PeoplyUI.formatCurrency(r.net_salary)}</td><td>${PeoplyUI.statusBadge(r.status)}</td><td><button class="btn-peoply-outline btn-sm" onclick="PeoplyAPI.download('/payroll/records/${r.id}/download_payslip/', 'payslip_${r.month}_${r.year}.pdf')">Download PDF</button></td></tr>`).join('')
+        : '<tr><td colspan="6" class="text-center text-muted py-4">No payslips available yet.</td></tr>';
+    })();
+  </script>
+</body>
+</html>
+

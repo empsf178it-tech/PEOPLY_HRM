@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — PEOPLY HRMS</title>
+  
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <style>
+    .auth-split { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; }
+    .auth-brand-pane {
+      background: var(--forest-green);
+      color: var(--pure-white);
+      padding: 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .auth-form-pane {
+      background: var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 24px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow-md);
+    }
+    .demo-chip {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .demo-chip:hover { border-color: var(--champagne-gold); }
+    @media (max-width: 991.98px) {
+      .auth-split { grid-template-columns: 1fr; }
+      .auth-brand-pane { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-split">
+    <div class="auth-brand-pane">
+      <div class="d-flex align-items-center gap-3">
+        <img src="../assets/images/peoply-mark.svg" alt="PEOPLY" width="38" height="38">
+        <div>
+          <div class="font-heading" style="font-size:18px;letter-spacing:0.06em;color:#FFFFFF;">PEOPLY</div>
+          <div style="font-size:11px;color:#C6A77B;">People. Work. Growth.</div>
+        </div>
+      </div>
+
+      <div style="max-width:460px;">
+        <div class="mb-3" style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#C6A77B;">Enterprise Workforce Platform</div>
+        <h1 style="font-size:34px;line-height:1.2;color:#FFFFFF;" class="mb-3">
+          Clarity across every person, shift, leave, and payslip.
+        </h1>
+        <p style="color:rgba(247,246,242,0.75);font-size:15px;">
+          Built for Super Admins, HR teams, Managers, and Employees with real-time attendance, automated Indian statutory payroll, and structured approvals.
+        </p>
+      </div>
+
+      <div class="d-flex gap-4" style="font-size:12.5px;color:rgba(247,246,242,0.65);">
+        <span>Role-Based Access</span>
+        <span>•</span>
+        <span>Automated Payroll</span>
+        <span>•</span>
+        <span>Audit Trail</span>
+      </div>
+    </div>
+
+    <div class="auth-form-pane">
+      <div class="auth-card page-enter">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="h4 mb-1">Welcome back</h2>
+            <p class="text-muted mb-0" style="font-size:13px;">Sign in to your PEOPLY workspace</p>
+          </div>
+          <button class="icon-btn" id="authThemeBtn" type="button" title="Toggle theme">
+            <i data-lucide="moon" id="themeToggleIcon"></i>
+          </button>
+        </div>
+
+        <div id="loginError" class="alert alert-danger py-2 px-3 d-none" style="font-size:13px;"></div>
+
+        <form id="loginForm">
+          <div class="mb-3">
+            <label class="form-label fw-medium">Work Email</label>
+            <input type="email" class="form-control" id="emailInput" placeholder="name@company.com" required>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <label class="form-label fw-medium mb-1">Password</label>
+              <a href="forgot-password.html" style="font-size:12px;color:var(--forest-green);">Forgot password?</a>
+            </div>
+            <input type="password" class="form-control" id="passwordInput" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn-peoply w-100 justify-content-center py-2 mt-2" id="loginBtn">
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-top">
+          <div class="text-muted mb-2" style="font-size:11.5px;">Quick fill seeded accounts (password: <code>Peoply@123</code>):</div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="demo-chip" data-email="superadmin@peoply.local">Super Admin</button>
+            <button type="button" class="demo-chip" data-email="hr@peoply.local">HR Admin</button>
+            <button type="button" class="demo-chip" data-email="manager@peoply.local">Manager</button>
+            <button type="button" class="demo-chip" data-email="employee@peoply.local">Employee</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script>
+    lucide.createIcons();
+    document.getElementById('authThemeBtn').onclick = () => PeoplyTheme.toggle();
+    document.querySelectorAll('.demo-chip').forEach((btn) => {
+      btn.onclick = () => {
+        document.getElementById('emailInput').value = btn.dataset.email;
+        document.getElementById('passwordInput').value = 'Peoply@123';
+      };
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      errEl.classList.add('d-none');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const res = await PeoplyAPI.post('/auth/login/', {
+          email: document.getElementById('emailInput').value.trim(),
+          password: document.getElementById('passwordInput').value,
+        }, { skipAuth: true });
+        PeoplyAPI.setTokens(res.access, res.refresh);
+        localStorage.setItem('peoply_user', JSON.stringify(res.user));
+        const role = res.user.role_name;
+        if (role === 'SUPER_ADMIN' || role === 'HR_ADMIN') {
+          window.location.href = '../admin/dashboard.html';
+        } else if (role === 'MANAGER') {
+          window.location.href = '../manager/dashboard.html';
+        } else {
+          window.location.href = '../employee/dashboard.html';
+        }
+      } catch (err) {
+        errEl.textContent = err.message || 'Unable to sign in.';
+        errEl.classList.remove('d-none');
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    });
+  </script>
+</body>
+</html>
+

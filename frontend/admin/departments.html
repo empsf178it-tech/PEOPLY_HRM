@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Departments & Designations — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div>
+            <div class="page-breadcrumb" id="pageBreadcrumb"></div>
+            <h1 class="page-title" id="pageTitle"></h1>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn-peoply" data-bs-toggle="modal" data-bs-target="#deptModal">Add Department</button>
+            <button class="btn-peoply-outline" data-bs-toggle="modal" data-bs-target="#desigModal">Add Designation</button>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-lg-7">
+            <div class="peoply-panel">
+              <div class="panel-header"><h2 class="panel-title">Departments</h2></div>
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Code</th><th>Department</th><th>Head</th><th>Employees</th><th>Action</th></tr></thead>
+                  <tbody id="deptBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="peoply-panel">
+              <div class="panel-header"><h2 class="panel-title">Designations</h2></div>
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Title</th><th>Department</th><th>Level</th><th>Action</th></tr></thead>
+                  <tbody id="desigBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Dept Modal -->
+  <div class="modal fade" id="deptModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="deptForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">Create Department</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label">Department Name *</label><input class="form-control" name="name" required></div>
+          <div class="mb-3"><label class="form-label">Code *</label><input class="form-control" name="code" placeholder="e.g. ENG" required></div>
+          <div class="mb-3"><label class="form-label">Department Head</label><select class="form-select" name="head" id="deptHeadSelect"><option value="">None</option></select></div>
+          <div class="mb-3"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn-peoply">Save Department</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Desig Modal -->
+  <div class="modal fade" id="desigModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="desigForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">Add Designation</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label">Title *</label><input class="form-control" name="title" required></div>
+          <div class="mb-3"><label class="form-label">Department *</label><select class="form-select" name="department" id="desigDeptSelect" required></select></div>
+          <div class="mb-3"><label class="form-label">Level</label><input class="form-control" name="level" placeholder="e.g. L4"></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn-peoply">Save Designation</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadAll() {
+      const [depts, desigs, emps] = await Promise.all([
+        PeoplyAPI.get('/departments/list/'),
+        PeoplyAPI.get('/departments/designations/'),
+        PeoplyAPI.get('/employees/'),
+      ]);
+      const dList = PeoplyUI.unwrapList(depts);
+      const desList = PeoplyUI.unwrapList(desigs);
+      const eList = PeoplyUI.unwrapList(emps);
+
+      document.getElementById('deptBody').innerHTML = dList.map((d) => `
+        <tr>
+          <td class="num-metric fw-semibold">${PeoplyUI.escapeHtml(d.code)}</td>
+          <td><strong>${PeoplyUI.escapeHtml(d.name)}</strong></td>
+          <td>${PeoplyUI.escapeHtml(d.head_name || '—')}</td>
+          <td class="num-metric">${d.employee_count}</td>
+          <td><button class="btn btn-sm btn-outline-danger" onclick="delDept(${d.id})">Delete</button></td>
+        </tr>`).join('');
+
+      document.getElementById('desigBody').innerHTML = desList.map((x) => `
+        <tr>
+          <td><strong>${PeoplyUI.escapeHtml(x.title)}</strong></td>
+          <td>${PeoplyUI.escapeHtml(x.department_name)}</td>
+          <td>${PeoplyUI.escapeHtml(x.level || '—')}</td>
+          <td><button class="btn btn-sm btn-outline-danger" onclick="delDesig(${x.id})">Delete</button></td>
+        </tr>`).join('');
+
+      document.getElementById('desigDeptSelect').innerHTML = dList.map((d) => `<option value="${d.id}">${PeoplyUI.escapeHtml(d.name)}</option>`).join('');
+      document.getElementById('deptHeadSelect').innerHTML = '<option value="">None</option>' + eList.map((e) => `<option value="${e.id}">${PeoplyUI.escapeHtml(e.full_name)}</option>`).join('');
+    }
+
+    async function delDept(id) {
+      if (!confirm('Delete department?')) return;
+      try { await PeoplyAPI.del(`/departments/list/${id}/`); PeoplyUI.toast('Department deleted.'); loadAll(); }
+      catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    }
+    async function delDesig(id) {
+      if (!confirm('Delete designation?')) return;
+      try { await PeoplyAPI.del(`/departments/designations/${id}/`); PeoplyUI.toast('Designation deleted.'); loadAll(); }
+      catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    }
+
+    document.getElementById('deptForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      if (!payload.head) delete payload.head;
+      try {
+        await PeoplyAPI.post('/departments/list/', payload);
+        bootstrap.Modal.getInstance(document.getElementById('deptModal')).hide();
+        e.target.reset(); PeoplyUI.toast('Department created.'); loadAll();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+
+    document.getElementById('desigForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      try {
+        await PeoplyAPI.post('/departments/designations/', payload);
+        bootstrap.Modal.getInstance(document.getElementById('desigModal')).hide();
+        e.target.reset(); PeoplyUI.toast('Designation created.'); loadAll();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+
+    (async () => {
+      const user = await PeoplyShell.init({
+        pageTitle: 'Departments & Designations',
+        breadcrumb: 'Workforce / Organization',
+        activeNav: 'departments',
+        allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'],
+      });
+      if (user) loadAll();
+    })();
+  </script>
+</body>
+</html>
+

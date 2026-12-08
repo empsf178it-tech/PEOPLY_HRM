@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Attendance — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div>
+          <button class="btn-peoply-outline" data-bs-toggle="modal" data-bs-target="#corrModal">Request Correction</button>
+        </div>
+        <div class="peoply-panel mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3" id="todayBar"></div>
+        <div class="peoply-panel">
+          <div class="panel-header"><h2 class="panel-title">Attendance History</h2></div>
+          <div class="peoply-table-wrap">
+            <table class="peoply-table">
+              <thead><tr><th>Date</th><th>Check In</th><th>Check Out</th><th>Break (m)</th><th>Hours</th><th>OT</th><th>Status</th></tr></thead>
+              <tbody id="myAttBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="modal fade" id="corrModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="corrForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">Attendance Correction</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label">Date *</label><input type="date" class="form-control" name="date" required></div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><label class="form-label">Check In *</label><input type="time" class="form-control" name="in_time" value="09:30" required></div>
+            <div class="col-6"><label class="form-label">Check Out *</label><input type="time" class="form-control" name="out_time" value="18:30" required></div>
+          </div>
+          <div class="mb-3"><label class="form-label">Reason *</label><textarea class="form-control" name="reason" rows="2" required></textarea></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn-peoply">Submit Request</button></div>
+      </form>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadMyAtt() {
+      const [todayRes, logsRes] = await Promise.all([PeoplyAPI.get('/attendance/logs/today/'), PeoplyAPI.get('/attendance/logs/')]);
+      const a = todayRes.attendance;
+      const bar = document.getElementById('todayBar');
+      if (!a || !a.check_in) {
+        bar.innerHTML = `<div><strong>Today:</strong> Not checked in yet</div><button class="btn-peoply" onclick="doAtt('check_in')">Check In Now</button>`;
+      } else if (!a.check_out) {
+        bar.innerHTML = `<div><strong>Checked in at ${PeoplyUI.formatTime(a.check_in)}</strong> • Break: ${a.break_minutes}m</div><div class="d-flex gap-2"><button class="btn-peoply-outline" onclick="doAtt('toggle_break')">${a.on_break ? 'End Break' : 'Start Break'}</button><button class="btn-peoply-gold" onclick="doAtt('check_out')">Check Out</button></div>`;
+      } else {
+        bar.innerHTML = `<div><strong>Shift Completed:</strong> ${PeoplyUI.formatTime(a.check_in)} – ${PeoplyUI.formatTime(a.check_out)} (${a.working_hours} hrs)</div>${PeoplyUI.statusBadge(a.status)}`;
+      }
+      const rows = PeoplyUI.unwrapList(logsRes);
+      document.getElementById('myAttBody').innerHTML = rows.map((r) => `<tr><td>${PeoplyUI.formatDate(r.date)}</td><td>${PeoplyUI.formatTime(r.check_in)}</td><td>${PeoplyUI.formatTime(r.check_out)}</td><td class="num-metric">${r.break_minutes}</td><td class="num-metric">${r.working_hours}</td><td class="num-metric">${r.overtime_hours}</td><td>${PeoplyUI.statusBadge(r.status)}</td></tr>`).join('') || '<tr><td colspan="7" class="text-center text-muted py-4">No attendance logs yet.</td></tr>';
+    }
+    async function doAtt(ep) {
+      try { await PeoplyAPI.post(`/attendance/logs/${ep}/`, {}); PeoplyUI.toast('Attendance updated.'); loadMyAtt(); }
+      catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    }
+    document.getElementById('corrForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const d = fd.get('date');
+      try {
+        await PeoplyAPI.post('/attendance/corrections/', {
+          date: d,
+          requested_check_in: `${d}T${fd.get('in_time')}:00`,
+          requested_check_out: `${d}T${fd.get('out_time')}:00`,
+          reason: fd.get('reason'),
+        });
+        bootstrap.Modal.getInstance(document.getElementById('corrModal')).hide();
+        e.target.reset(); PeoplyUI.toast('Correction request submitted.');
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'My Attendance', breadcrumb: 'Self Service / Attendance', activeNav: 'my-attendance' });
+      if (u) loadMyAtt();
+    })();
+  </script>
+</body>
+</html>
+

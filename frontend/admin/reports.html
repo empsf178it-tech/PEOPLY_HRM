@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports & Analytics — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div>
+          <div class="d-flex gap-2">
+            <button class="btn-peoply-outline" onclick="exportReport('excel')">Export Excel</button>
+            <button class="btn-peoply" onclick="exportReport('pdf')">Export PDF</button>
+          </div>
+        </div>
+
+        <div class="peoply-panel mb-3">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label mb-1">Report Type</label>
+              <select id="repType" class="form-select">
+                <option value="employees">Employee Report</option>
+                <option value="attendance">Attendance Report</option>
+                <option value="leaves">Leave Report</option>
+                <option value="payroll">Payroll Report</option>
+                <option value="departments">Department Report</option>
+                <option value="recruitment">Recruitment Report</option>
+                <option value="performance">Performance Report</option>
+                <option value="joining_exit">Joining & Exit Report</option>
+              </select>
+            </div>
+            <div class="col-md-2"><label class="form-label mb-1">From</label><input type="date" id="repStart" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label mb-1">To</label><input type="date" id="repEnd" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label mb-1">Department</label><select id="repDept" class="form-select"><option value="">All Departments</option></select></div>
+            <div class="col-md-2"><button class="btn-peoply w-100 justify-content-center" onclick="loadReport()">Generate</button></div>
+          </div>
+        </div>
+
+        <div class="peoply-panel">
+          <div class="panel-header">
+            <h2 class="panel-title" id="repTitle">Report</h2>
+            <span class="text-muted num-metric" id="repCount">0 records</span>
+          </div>
+          <div class="peoply-table-wrap">
+            <table class="peoply-table">
+              <thead id="repHead"></thead>
+              <tbody id="repBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    function buildParams() {
+      const p = new URLSearchParams({ type: document.getElementById('repType').value });
+      if (document.getElementById('repStart').value) p.set('start_date', document.getElementById('repStart').value);
+      if (document.getElementById('repEnd').value) p.set('end_date', document.getElementById('repEnd').value);
+      if (document.getElementById('repDept').value) p.set('department', document.getElementById('repDept').value);
+      return p;
+    }
+
+    async function loadReport() {
+      const data = await PeoplyAPI.get(`/reports/summary/?${buildParams().toString()}`);
+      document.getElementById('repTitle').textContent = data.title;
+      document.getElementById('repCount').textContent = `${data.count} records`;
+      document.getElementById('repHead').innerHTML = `<tr>${data.headers.map((h) => `<th>${PeoplyUI.escapeHtml(h)}</th>`).join('')}</tr>`;
+      document.getElementById('repBody').innerHTML = data.rows.length
+        ? data.rows.map((r) => `<tr>${r.map((c) => `<td>${PeoplyUI.escapeHtml(c)}</td>`).join('')}</tr>`).join('')
+        : `<tr><td colspan="${data.headers.length}" class="text-center text-muted py-4">No records match these filters.</td></tr>`;
+    }
+
+    function exportReport(fmt) {
+      const p = buildParams();
+      p.set('export_format', fmt);
+      const ext = fmt === 'excel' ? 'xlsx' : 'pdf';
+      PeoplyAPI.download(`/reports/export/?${p.toString()}`, `peoply_${p.get('type')}_report.${ext}`);
+    }
+
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'Reports & Analytics', breadcrumb: 'Insights / Reports', activeNav: 'reports', allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN', 'MANAGER'] });
+      if (!u) return;
+      const depts = PeoplyUI.unwrapList(await PeoplyAPI.get('/departments/list/'));
+      const sel = document.getElementById('repDept');
+      depts.forEach((d) => { sel.innerHTML += `<option value="${d.id}">${PeoplyUI.escapeHtml(d.name)}</option>`; });
+      loadReport();
+    })();
+  </script>
+</body>
+</html>

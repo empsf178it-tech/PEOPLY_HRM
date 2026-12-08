@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications & Announcements — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div>
+          <button class="btn-peoply" data-bs-toggle="modal" data-bs-target="#annModal">New Announcement</button>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="peoply-panel">
+              <div class="panel-header"><h2 class="panel-title">Company Announcements</h2></div>
+              <div id="annList"></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="peoply-panel">
+              <div class="panel-header">
+                <h2 class="panel-title">My Notifications</h2>
+                <button class="btn-peoply-outline btn-sm" onclick="markAll()">Mark all read</button>
+              </div>
+              <div id="notifList"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="modal fade" id="annModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="annForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">Publish Announcement</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label">Title *</label><input class="form-control" name="title" required></div>
+          <div class="mb-3"><label class="form-label">Priority</label><select class="form-select" name="priority"><option value="NORMAL">Normal</option><option value="HIGH">High</option><option value="LOW">Low</option></select></div>
+          <div class="mb-3"><label class="form-label">Message *</label><textarea class="form-control" name="content" rows="3" required></textarea></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn-peoply">Publish</button></div>
+      </form>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadNotifs() {
+      const [anns, notifs] = await Promise.all([PeoplyAPI.get('/notifications/announcements/'), PeoplyAPI.get('/notifications/items/')]);
+      document.getElementById('annList').innerHTML = PeoplyUI.unwrapList(anns).map((a) => `
+        <div class="py-3 border-bottom">
+          <div class="d-flex justify-content-between align-items-center mb-1"><strong>${PeoplyUI.escapeHtml(a.title)}</strong>${PeoplyUI.statusBadge(a.priority)}</div>
+          <p class="mb-1 text-muted" style="font-size:13px;">${PeoplyUI.escapeHtml(a.content)}</p>
+          <small class="text-muted">${PeoplyUI.formatDate(a.created_at)}</small>
+        </div>`).join('') || '<div class="text-muted">No announcements.</div>';
+      document.getElementById('notifList').innerHTML = PeoplyUI.unwrapList(notifs).map((n) => `
+        <div class="p-2 rounded mb-2 border" style="background:${n.is_read?'transparent':'var(--forest-green-soft)'};">
+          <div class="d-flex justify-content-between"><strong>${PeoplyUI.escapeHtml(n.title)}</strong><small class="text-muted">${PeoplyUI.formatDate(n.created_at)}</small></div>
+          <div style="font-size:13px;">${PeoplyUI.escapeHtml(n.message)}</div>
+        </div>`).join('') || '<div class="text-muted">No notifications.</div>';
+    }
+    async function markAll() { await PeoplyAPI.post('/notifications/items/mark_all_read/', {}); loadNotifs(); }
+    document.getElementById('annForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await PeoplyAPI.post('/notifications/announcements/', Object.fromEntries(new FormData(e.target).entries()));
+      bootstrap.Modal.getInstance(document.getElementById('annModal')).hide();
+      e.target.reset(); PeoplyUI.toast('Announcement published.'); loadNotifs();
+    });
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'Notifications & Announcements', breadcrumb: 'Insights / Notifications', activeNav: 'notifications', allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'] });
+      if (u) loadNotifs();
+    })();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payroll Management — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn-peoply-outline" data-bs-toggle="modal" data-bs-target="#structModal">Set Salary Structure</button>
+            <button class="btn-peoply" data-bs-toggle="modal" data-bs-target="#runPayrollModal">Run Monthly Payroll</button>
+          </div>
+        </div>
+
+        <ul class="nav nav-tabs mb-3">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabRecords">Payroll Records & Payslips</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabStructures">Salary Structures</button></li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tabRecords">
+            <div class="peoply-panel">
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Period</th><th>Employee</th><th>Gross</th><th>PF / ESI / PT / TDS</th><th>Net Pay</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody id="payrollBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="tabStructures">
+            <div class="peoply-panel">
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Employee</th><th>Basic</th><th>HRA</th><th>Allowances</th><th>Gross Monthly</th><th>Statutory</th></tr></thead>
+                  <tbody id="structBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Run Payroll Modal -->
+  <div class="modal fade" id="runPayrollModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="runPayrollForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">Process Monthly Payroll</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label">Month</label><input type="number" min="1" max="12" class="form-control" name="month" id="prMonth" required></div>
+            <div class="col-6"><label class="form-label">Year</label><input type="number" class="form-control" name="year" id="prYear" required></div>
+          </div>
+          <p class="text-muted mt-3 mb-0" style="font-size:12.5px;">Calculates attendance, overtime, and configurable Indian statutory deductions (PF, ESI, PT, TDS) for all active employees with salary structures.</p>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn-peoply">Process Payroll</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Salary Structure Modal -->
+  <div class="modal fade" id="structModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <form class="modal-content" id="structForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">Assign Salary Structure</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Employee *</label><select class="form-select" name="employee" id="structEmpSelect" required></select></div>
+            <div class="col-md-6"><label class="form-label">Effective From *</label><input type="date" class="form-control" name="effective_from" required></div>
+            <div class="col-md-4"><label class="form-label">Basic Salary *</label><input type="number" step="0.01" class="form-control" name="basic_salary" required></div>
+            <div class="col-md-4"><label class="form-label">HRA</label><input type="number" step="0.01" class="form-control" name="hra" value="0"></div>
+            <div class="col-md-4"><label class="form-label">Special Allowance</label><input type="number" step="0.01" class="form-control" name="special_allowance" value="0"></div>
+            <div class="col-md-6"><label class="form-label">Conveyance</label><input type="number" step="0.01" class="form-control" name="conveyance_allowance" value="3000"></div>
+            <div class="col-md-6"><label class="form-label">Medical</label><input type="number" step="0.01" class="form-control" name="medical_allowance" value="2500"></div>
+            <div class="col-12 d-flex gap-4">
+              <div class="form-check"><input class="form-check-input" type="checkbox" id="pfCheck" checked><label class="form-check-label" for="pfCheck">PF Applicable</label></div>
+              <div class="form-check"><input class="form-check-input" type="checkbox" id="esiCheck"><label class="form-check-label" for="esiCheck">ESI Applicable</label></div>
+              <div class="form-check"><input class="form-check-input" type="checkbox" id="ptCheck" checked><label class="form-check-label" for="ptCheck">PT Applicable</label></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn-peoply">Save Structure</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    const now = new Date();
+    document.getElementById('prMonth').value = now.getMonth() + 1;
+    document.getElementById('prYear').value = now.getFullYear();
+
+    async function loadPayroll() {
+      const [recs, structs, emps] = await Promise.all([
+        PeoplyAPI.get('/payroll/records/'),
+        PeoplyAPI.get('/payroll/structures/'),
+        PeoplyAPI.get('/employees/'),
+      ]);
+      document.getElementById('payrollBody').innerHTML = PeoplyUI.unwrapList(recs).map((r) => `
+        <tr>
+          <td class="num-metric">${String(r.month).padStart(2,'0')}/${r.year}</td>
+          <td><strong>${PeoplyUI.escapeHtml(r.employee_name)}</strong><br><small class="text-muted">${r.employee_code}</small></td>
+          <td class="num-metric">${PeoplyUI.formatCurrency(r.gross_salary)}</td>
+          <td class="num-metric text-muted">${PeoplyUI.formatCurrency(r.total_deductions)}</td>
+          <td class="num-metric fw-semibold">${PeoplyUI.formatCurrency(r.net_salary)}</td>
+          <td>${PeoplyUI.statusBadge(r.status)}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-secondary me-1" onclick="PeoplyAPI.download('/payroll/records/${r.id}/download_payslip/', 'payslip_${r.employee_code}_${r.month}_${r.year}.pdf')">PDF</button>
+            ${r.status !== 'PAID' ? `<button class="btn btn-sm btn-outline-success" onclick="markPaid(${r.id})">Mark Paid</button>` : ''}
+          </td>
+        </tr>`).join('') || '<tr><td colspan="7" class="text-center text-muted py-4">No payroll records yet.</td></tr>';
+
+      document.getElementById('structBody').innerHTML = PeoplyUI.unwrapList(structs).map((s) => `
+        <tr>
+          <td><strong>${PeoplyUI.escapeHtml(s.employee_name)}</strong> <small class="text-muted">${s.employee_code}</small></td>
+          <td class="num-metric">${PeoplyUI.formatCurrency(s.basic_salary)}</td>
+          <td class="num-metric">${PeoplyUI.formatCurrency(s.hra)}</td>
+          <td class="num-metric">${PeoplyUI.formatCurrency(Number(s.conveyance_allowance)+Number(s.medical_allowance)+Number(s.special_allowance))}</td>
+          <td class="num-metric fw-semibold">${PeoplyUI.formatCurrency(s.gross_monthly)}</td>
+          <td>${[s.pf_applicable?'PF':'', s.esi_applicable?'ESI':'', s.pt_applicable?'PT':''].filter(Boolean).join(', ') || 'None'}</td>
+        </tr>`).join('');
+
+      document.getElementById('structEmpSelect').innerHTML = PeoplyUI.unwrapList(emps).map((e) => `<option value="${e.id}">${PeoplyUI.escapeHtml(e.full_name)} (${e.employee_id})</option>`).join('');
+    }
+
+    async function markPaid(id) {
+      await PeoplyAPI.post(`/payroll/records/${id}/mark_paid/`, {});
+      PeoplyUI.toast('Marked as paid & employee notified.');
+      loadPayroll();
+    }
+
+    document.getElementById('runPayrollForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await PeoplyAPI.post('/payroll/records/process_payroll/', Object.fromEntries(new FormData(e.target).entries()));
+        bootstrap.Modal.getInstance(document.getElementById('runPayrollModal')).hide();
+        PeoplyUI.toast(`Processed payroll for ${res.processed_count} employees.`);
+        loadPayroll();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+
+    document.getElementById('structForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      payload.pf_applicable = document.getElementById('pfCheck').checked;
+      payload.esi_applicable = document.getElementById('esiCheck').checked;
+      payload.pt_applicable = document.getElementById('ptCheck').checked;
+      try {
+        await PeoplyAPI.post('/payroll/structures/', payload);
+        bootstrap.Modal.getInstance(document.getElementById('structModal')).hide();
+        PeoplyUI.toast('Salary structure saved.');
+        loadPayroll();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'Payroll Management', breadcrumb: 'Talent & Pay / Payroll', activeNav: 'payroll', allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'] });
+      if (u) loadPayroll();
+    })();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Profile — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div>
+            <div class="page-breadcrumb" id="pageBreadcrumb"></div>
+            <h1 class="page-title" id="pageTitle">Employee Profile</h1>
+          </div>
+          <a href="employees.html" class="btn-peoply-outline">Back to Directory</a>
+        </div>
+
+        <div class="peoply-panel mb-3" id="profileHeaderCard"></div>
+
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabPersonal">Personal & Contact</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabBank">Bank & Statutory</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDocs">Documents</button></li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tabPersonal">
+            <form class="peoply-panel" id="empEditForm">
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">Full Name</label><input class="form-control" name="full_name" id="fFullName"></div>
+                <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone" id="fPhone"></div>
+                <div class="col-md-6"><label class="form-label">Date of Birth</label><input type="date" class="form-control" name="date_of_birth" id="fDob"></div>
+                <div class="col-md-6"><label class="form-label">Profile Photo</label><input type="file" class="form-control" id="fPhoto" accept="image/*"></div>
+                <div class="col-12"><label class="form-label">Address</label><textarea class="form-control" name="address" id="fAddress" rows="2"></textarea></div>
+                <div class="col-md-4"><label class="form-label">Emergency Contact</label><input class="form-control" name="emergency_contact_name" id="fEmName"></div>
+                <div class="col-md-4"><label class="form-label">Relation</label><input class="form-control" name="emergency_contact_relation" id="fEmRel"></div>
+                <div class="col-md-4"><label class="form-label">Emergency Phone</label><input class="form-control" name="emergency_contact_phone" id="fEmPhone"></div>
+              </div>
+              <button type="submit" class="btn-peoply mt-3">Save Personal Details</button>
+            </form>
+          </div>
+          <div class="tab-pane fade" id="tabBank">
+            <form class="peoply-panel" id="bankEditForm">
+              <div class="row g-3">
+                <div class="col-md-4"><label class="form-label">Bank Name</label><input class="form-control" name="bank_name" id="fBankName"></div>
+                <div class="col-md-4"><label class="form-label">Account Number</label><input class="form-control" name="bank_account_number" id="fBankAcc"></div>
+                <div class="col-md-4"><label class="form-label">IFSC Code</label><input class="form-control" name="bank_ifsc_code" id="fBankIfsc"></div>
+                <div class="col-md-6"><label class="form-label">PAN Number</label><input class="form-control" name="pan_number" id="fPan"></div>
+                <div class="col-md-6"><label class="form-label">UAN Number</label><input class="form-control" name="uan_number" id="fUan"></div>
+              </div>
+              <button type="submit" class="btn-peoply mt-3">Save Bank Details</button>
+            </form>
+          </div>
+          <div class="tab-pane fade" id="tabDocs">
+            <div class="peoply-panel">
+              <div id="empDocsList"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    const empId = new URLSearchParams(window.location.search).get('id');
+
+    async function loadProfile() {
+      if (!empId) return;
+      const e = await PeoplyAPI.get(`/employees/${empId}/`);
+      document.getElementById('pageTitle').textContent = e.full_name;
+      document.getElementById('profileHeaderCard').innerHTML = `
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="avatar-circle" style="width:58px;height:58px;font-size:20px;">
+              ${e.profile_photo ? `<img src="${e.profile_photo}">` : PeoplyUI.initials(e.full_name)}
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <h2 class="h5 mb-0">${PeoplyUI.escapeHtml(e.full_name)}</h2>
+                <span class="badge bg-light text-dark border num-metric">${e.employee_id}</span>
+                ${PeoplyUI.statusBadge(e.employment_status)}
+              </div>
+              <div class="text-muted" style="font-size:13px;">${PeoplyUI.escapeHtml(e.designation_title || '—')} • ${PeoplyUI.escapeHtml(e.department_name || '—')}</div>
+              <div class="text-muted" style="font-size:12px;">${PeoplyUI.escapeHtml(e.email)} • Joined ${PeoplyUI.formatDate(e.joining_date)}</div>
+            </div>
+          </div>
+          <div class="text-end">
+            <div class="text-muted" style="font-size:12px;">Reporting Manager</div>
+            <div class="fw-semibold">${PeoplyUI.escapeHtml(e.manager_name || 'None')}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('fFullName').value = e.full_name || '';
+      document.getElementById('fPhone').value = e.phone || '';
+      document.getElementById('fDob').value = e.date_of_birth || '';
+      document.getElementById('fAddress').value = e.address || '';
+      document.getElementById('fEmName').value = e.emergency_contact_name || '';
+      document.getElementById('fEmRel').value = e.emergency_contact_relation || '';
+      document.getElementById('fEmPhone').value = e.emergency_contact_phone || '';
+      document.getElementById('fBankName').value = e.bank_name || '';
+      document.getElementById('fBankAcc').value = e.bank_account_number || '';
+      document.getElementById('fBankIfsc').value = e.bank_ifsc_code || '';
+      document.getElementById('fPan').value = e.pan_number || '';
+      document.getElementById('fUan').value = e.uan_number || '';
+
+      const docs = PeoplyUI.unwrapList(await PeoplyAPI.get(`/documents/?employee=${empId}`));
+      document.getElementById('empDocsList').innerHTML = docs.length
+        ? docs.map((d) => `<div class="d-flex justify-content-between py-2 border-bottom"><div><strong>${PeoplyUI.escapeHtml(d.title)}</strong> <small class="text-muted">(${d.category})</small></div><button class="btn btn-sm btn-outline-secondary" onclick="PeoplyAPI.download('/documents/${d.id}/download/', '${PeoplyUI.escapeHtml(d.title)}')">Download</button></div>`).join('')
+        : '<div class="text-muted">No documents uploaded for this employee.</div>';
+    }
+
+    document.getElementById('empEditForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const photo = document.getElementById('fPhoto').files[0];
+      if (photo) fd.append('profile_photo', photo);
+      if (!fd.get('date_of_birth')) fd.delete('date_of_birth');
+      try {
+        await PeoplyAPI.patch(`/employees/${empId}/`, fd);
+        PeoplyUI.toast('Profile updated.', 'success');
+        loadProfile();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+
+    document.getElementById('bankEditForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      try {
+        await PeoplyAPI.patch(`/employees/${empId}/`, payload);
+        PeoplyUI.toast('Bank details updated.', 'success');
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+
+    (async () => {
+      const user = await PeoplyShell.init({
+        pageTitle: 'Employee Profile',
+        breadcrumb: 'Workforce / Employees / Profile',
+        activeNav: 'employees',
+        allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'],
+      });
+      if (user) loadProfile();
+    })();
+  </script>
+</body>
+</html>
+

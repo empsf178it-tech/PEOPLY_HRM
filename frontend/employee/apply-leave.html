@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply Leave — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header"><div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div></div>
+        <div class="row g-3">
+          <div class="col-lg-7">
+            <form class="peoply-panel" id="applyLeaveForm">
+              <div class="mb-3"><label class="form-label">Leave Type *</label><select class="form-select" name="leave_type" id="ltSelect" required></select></div>
+              <div class="row g-2 mb-3">
+                <div class="col-md-6"><label class="form-label">Start Date *</label><input type="date" class="form-control" name="start_date" required></div>
+                <div class="col-md-6"><label class="form-label">End Date *</label><input type="date" class="form-control" name="end_date" required></div>
+              </div>
+              <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_half_day" id="halfDayCheck"><label class="form-check-label" for="halfDayCheck">Half Day Leave</label></div>
+              <div class="mb-3"><label class="form-label">Reason *</label><textarea class="form-control" name="reason" rows="3" required></textarea></div>
+              <button type="submit" class="btn-peoply">Submit Leave Request</button>
+            </form>
+          </div>
+          <div class="col-lg-5">
+            <div class="peoply-panel">
+              <div class="panel-header"><h2 class="panel-title">Your Leave Balances</h2></div>
+              <div id="balList"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadMeta() {
+      const [types, bals] = await Promise.all([PeoplyAPI.get('/leaves/types/'), PeoplyAPI.get('/leaves/balances/')]);
+      document.getElementById('ltSelect').innerHTML = PeoplyUI.unwrapList(types).map((t) => `<option value="${t.id}">${PeoplyUI.escapeHtml(t.name)} (${t.code})</option>`).join('');
+      document.getElementById('balList').innerHTML = PeoplyUI.unwrapList(bals).map((b) => `
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span>${PeoplyUI.escapeHtml(b.leave_type_name)}</span>
+          <strong class="num-metric">${b.remaining_days} / ${b.allocated_days} days</strong>
+        </div>`).join('') || '<div class="text-muted">Balances will appear once allocated.</div>';
+    }
+    document.getElementById('applyLeaveForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        leave_type: fd.get('leave_type'),
+        start_date: fd.get('start_date'),
+        end_date: fd.get('end_date'),
+        is_half_day: document.getElementById('halfDayCheck').checked,
+        reason: fd.get('reason'),
+      };
+      try {
+        await PeoplyAPI.post('/leaves/requests/', payload);
+        PeoplyUI.toast('Leave request submitted for approval.');
+        e.target.reset();
+        loadMeta();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'Apply Leave', breadcrumb: 'Self Service / Apply Leave', activeNav: 'apply-leave' });
+      if (u) loadMeta();
+    })();
+  </script>
+</body>
+</html>
+

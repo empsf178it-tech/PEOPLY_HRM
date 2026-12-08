@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Management — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div>
+            <div class="page-breadcrumb" id="pageBreadcrumb"></div>
+            <h1 class="page-title" id="pageTitle"></h1>
+          </div>
+          <button class="btn-peoply" data-bs-toggle="modal" data-bs-target="#leaveTypeModal">Add Leave Type</button>
+        </div>
+
+        <ul class="nav nav-tabs mb-3">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabRequests">Leave Requests</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabTypes">Leave Policies</button></li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tabRequests">
+            <div class="peoply-panel">
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="leaveReqBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="tabTypes">
+            <div class="peoply-panel">
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Code</th><th>Name</th><th>Days / Year</th><th>Paid</th><th>Carry Forward</th></tr></thead>
+                  <tbody id="leaveTypeBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal fade" id="leaveTypeModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="leaveTypeForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">New Leave Type</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label">Name *</label><input class="form-control" name="name" required></div>
+          <div class="mb-3"><label class="form-label">Code *</label><input class="form-control" name="code" required></div>
+          <div class="mb-3"><label class="form-label">Days per Year *</label><input type="number" step="0.5" class="form-control" name="days_per_year" value="12" required></div>
+          <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="is_paid" id="ltPaid" checked><label class="form-check-label" for="ltPaid">Paid Leave</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" name="carry_forward" id="ltCarry"><label class="form-check-label" for="ltCarry">Allow Carry Forward</label></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn-peoply">Save Policy</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadLeaves() {
+      const [reqs, types] = await Promise.all([
+        PeoplyAPI.get('/leaves/requests/'),
+        PeoplyAPI.get('/leaves/types/'),
+      ]);
+      const rList = PeoplyUI.unwrapList(reqs);
+      document.getElementById('leaveReqBody').innerHTML = rList.length
+        ? rList.map((l) => `
+          <tr>
+            <td><strong>${PeoplyUI.escapeHtml(l.employee_name)}</strong><br><small class="text-muted">${l.employee_code}</small></td>
+            <td>${PeoplyUI.escapeHtml(l.leave_type_name)}</td>
+            <td>${PeoplyUI.formatDate(l.start_date)} – ${PeoplyUI.formatDate(l.end_date)}</td>
+            <td class="num-metric">${l.total_days}</td>
+            <td>${PeoplyUI.escapeHtml(l.reason)}</td>
+            <td>${PeoplyUI.statusBadge(l.status)}</td>
+            <td>
+              ${['PENDING_MANAGER', 'PENDING_HR'].includes(l.status) ? `
+                <button class="btn btn-sm btn-outline-success me-1" onclick="actLeave(${l.id}, 'approve')">Approve</button>
+                <button class="btn btn-sm btn-outline-danger" onclick="actLeave(${l.id}, 'reject')">Reject</button>
+              ` : '—'}
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="7" class="text-center text-muted py-4">No leave requests.</td></tr>';
+
+      const tList = PeoplyUI.unwrapList(types);
+      document.getElementById('leaveTypeBody').innerHTML = tList.map((t) => `
+        <tr>
+          <td class="num-metric fw-semibold">${PeoplyUI.escapeHtml(t.code)}</td>
+          <td><strong>${PeoplyUI.escapeHtml(t.name)}</strong></td>
+          <td class="num-metric">${t.days_per_year}</td>
+          <td>${t.is_paid ? 'Yes' : 'No'}</td>
+          <td>${t.carry_forward ? 'Yes' : 'No'}</td>
+        </tr>`).join('');
+    }
+
+    async function actLeave(id, action) {
+      try {
+        await PeoplyAPI.post(`/leaves/requests/${id}/${action}/`, {});
+        PeoplyUI.toast(`Leave ${action}d.`);
+        loadLeaves();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    }
+
+    document.getElementById('leaveTypeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        name: fd.get('name'),
+        code: fd.get('code'),
+        days_per_year: fd.get('days_per_year'),
+        is_paid: document.getElementById('ltPaid').checked,
+        carry_forward: document.getElementById('ltCarry').checked,
+      };
+      try {
+        await PeoplyAPI.post('/leaves/types/', payload);
+        bootstrap.Modal.getInstance(document.getElementById('leaveTypeModal')).hide();
+        e.target.reset(); PeoplyUI.toast('Leave type added.'); loadLeaves();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+
+    (async () => {
+      const user = await PeoplyShell.init({
+        pageTitle: 'Leave Management',
+        breadcrumb: 'Workforce / Leave Management',
+        activeNav: 'leaves',
+        allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'],
+      });
+      if (user) loadLeaves();
+    })();
+  </script>
+</body>
+</html>
+

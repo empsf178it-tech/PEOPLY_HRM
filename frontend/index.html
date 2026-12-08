@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PEOPLY — People. Work. Growth.</title>
+  <script>
+    (function () {
+      const userRaw = localStorage.getItem('peoply_user');
+      const token = localStorage.getItem('peoply_access');
+      if (token && userRaw) {
+        try {
+          const u = JSON.parse(userRaw);
+          if (u.role_name === 'SUPER_ADMIN' || u.role_name === 'HR_ADMIN') {
+            window.location.replace('admin/dashboard.html');
+            return;
+          }
+          if (u.role_name === 'MANAGER') {
+            window.location.replace('manager/dashboard.html');
+            return;
+          }
+          window.location.replace('employee/dashboard.html');
+          return;
+        } catch {}
+      }
+      window.location.replace('auth/login.html');
+    })();
+  </script>
+</head>
+<body></body>
+</html>
+

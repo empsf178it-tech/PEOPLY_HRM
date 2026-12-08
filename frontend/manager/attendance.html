@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Attendance — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header"><div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div></div>
+        <div class="peoply-panel">
+          <div class="peoply-table-wrap">
+            <table class="peoply-table">
+              <thead><tr><th>Date</th><th>Employee</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr></thead>
+              <tbody id="teamAttBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    (async () => {
+      const user = await PeoplyShell.init({ pageTitle: 'Team Attendance', breadcrumb: 'Manager / Attendance', activeNav: 'team-attendance', allowedRoles: ['MANAGER', 'SUPER_ADMIN', 'HR_ADMIN'] });
+      if (!user) return;
+      const rows = PeoplyUI.unwrapList(await PeoplyAPI.get('/attendance/logs/'));
+      document.getElementById('teamAttBody').innerHTML = rows.length
+        ? rows.map((a) => `<tr><td>${PeoplyUI.formatDate(a.date)}</td><td><strong>${PeoplyUI.escapeHtml(a.employee_name)}</strong></td><td>${PeoplyUI.formatTime(a.check_in)}</td><td>${PeoplyUI.formatTime(a.check_out)}</td><td class="num-metric">${a.working_hours}</td><td>${PeoplyUI.statusBadge(a.status)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="text-center text-muted py-4">No attendance records.</td></tr>';
+    })();
+  </script>
+</body>
+</html>
+

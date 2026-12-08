@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css"><link rel="stylesheet" href="../assets/css/layout.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header"><div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div></div>
+
+        <ul class="nav nav-tabs mb-3">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabCompany">Company & Policies</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabUsers">User Accounts</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRoles">Roles & Permissions</button></li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tabCompany">
+            <form class="peoply-panel" id="settingsForm">
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">Company Name</label><input class="form-control" name="company_name" id="sName"></div>
+                <div class="col-md-6"><label class="form-label">Tagline</label><input class="form-control" name="tagline" id="sTagline"></div>
+                <div class="col-md-6"><label class="form-label">HR Email</label><input type="email" class="form-control" name="email" id="sEmail"></div>
+                <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone" id="sPhone"></div>
+                <div class="col-12"><label class="form-label">Address</label><input class="form-control" name="address" id="sAddress"></div>
+                <div class="col-md-3"><label class="form-label">Work Start</label><input type="time" class="form-control" name="work_start_time" id="sStart"></div>
+                <div class="col-md-3"><label class="form-label">Work End</label><input type="time" class="form-control" name="work_end_time" id="sEnd"></div>
+                <div class="col-md-3"><label class="form-label">Grace (mins)</label><input type="number" class="form-control" name="grace_period_minutes" id="sGrace"></div>
+                <div class="col-md-3"><label class="form-label">Leave Approval Levels</label><select class="form-select" name="leave_approval_levels" id="sLevels"><option value="1">1 Level (Manager/HR)</option><option value="2">2 Levels (Manager → HR)</option></select></div>
+                <div class="col-md-3"><label class="form-label">PF Employee %</label><input type="number" step="0.01" class="form-control" name="pf_employee_rate" id="sPf"></div>
+                <div class="col-md-3"><label class="form-label">ESI Employee %</label><input type="number" step="0.01" class="form-control" name="esi_employee_rate" id="sEsi"></div>
+                <div class="col-md-3"><label class="form-label">ESI Salary Limit (₹)</label><input type="number" step="0.01" class="form-control" name="esi_salary_limit" id="sEsiLimit"></div>
+                <div class="col-md-3"><label class="form-label">Prof. Tax (₹)</label><input type="number" step="0.01" class="form-control" name="professional_tax_amount" id="sPt"></div>
+              </div>
+              <button type="submit" class="btn-peoply mt-3">Save Configuration</button>
+            </form>
+          </div>
+          <div class="tab-pane fade" id="tabUsers">
+            <div class="peoply-panel">
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="usersBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="tabRoles">
+            <div class="peoply-panel">
+              <div class="peoply-table-wrap">
+                <table class="peoply-table">
+                  <thead><tr><th>Role</th><th>Description</th><th>Permissions</th></tr></thead>
+                  <tbody id="rolesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadSettings() {
+      const [cfg, users, roles] = await Promise.all([
+        PeoplyAPI.get('/auth/settings/'),
+        PeoplyAPI.get('/auth/users/'),
+        PeoplyAPI.get('/auth/roles/'),
+      ]);
+      document.getElementById('sName').value = cfg.company_name || '';
+      document.getElementById('sTagline').value = cfg.tagline || '';
+      document.getElementById('sEmail').value = cfg.email || '';
+      document.getElementById('sPhone').value = cfg.phone || '';
+      document.getElementById('sAddress').value = cfg.address || '';
+      document.getElementById('sStart').value = (cfg.work_start_time || '09:30').slice(0,5);
+      document.getElementById('sEnd').value = (cfg.work_end_time || '18:30').slice(0,5);
+      document.getElementById('sGrace').value = cfg.grace_period_minutes;
+      document.getElementById('sLevels').value = cfg.leave_approval_levels;
+      document.getElementById('sPf').value = cfg.pf_employee_rate;
+      document.getElementById('sEsi').value = cfg.esi_employee_rate;
+      document.getElementById('sEsiLimit').value = cfg.esi_salary_limit;
+      document.getElementById('sPt').value = cfg.professional_tax_amount;
+
+      document.getElementById('usersBody').innerHTML = PeoplyUI.unwrapList(users).map((u) => `
+        <tr>
+          <td><strong>${PeoplyUI.escapeHtml(u.full_name)}</strong></td>
+          <td>${PeoplyUI.escapeHtml(u.email)}</td>
+          <td>${PeoplyUI.escapeHtml(u.role_display || u.role_name)}</td>
+          <td>${PeoplyUI.statusBadge(u.is_active ? 'ACTIVE' : 'OFFBOARDED')}</td>
+          <td><button class="btn btn-sm btn-outline-secondary" onclick="toggleUser(${u.id})">${u.is_active ? 'Deactivate' : 'Activate'}</button></td>
+        </tr>`).join('');
+
+      document.getElementById('rolesBody').innerHTML = PeoplyUI.unwrapList(roles).map((r) => `
+        <tr>
+          <td><strong>${PeoplyUI.escapeHtml(r.display_name)}</strong></td>
+          <td>${PeoplyUI.escapeHtml(r.description)}</td>
+          <td>${(r.permissions || []).map((p) => `<span class="badge bg-light text-dark border me-1 mb-1">${p}</span>`).join('')}</td>
+        </tr>`).join('');
+    }
+    async function toggleUser(id) {
+      try { const res = await PeoplyAPI.post(`/auth/users/${id}/toggle_active/`, {}); PeoplyUI.toast(res.message); loadSettings(); }
+      catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    }
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await PeoplyAPI.patch('/auth/settings/', Object.fromEntries(new FormData(e.target).entries()));
+        PeoplyUI.toast('Settings saved successfully.');
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'System Settings', breadcrumb: 'System / Settings', activeNav: 'settings', allowedRoles: ['SUPER_ADMIN'] });
+      if (u) loadSettings();
+    })();
+  </script>
+</body>
+</html>
+

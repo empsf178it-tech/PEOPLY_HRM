@@ -1,0 +1,99 @@
+:root {
+  /* Official PEOPLY Palette */
+  --forest-green: #193B35;
+  --forest-green-hover: #122C27;
+  --forest-green-soft: rgba(25, 59, 53, 0.08);
+  --champagne-gold: #C6A77B;
+  --champagne-gold-soft: rgba(198, 167, 123, 0.16);
+  --soft-ivory: #F7F6F2;
+  --sage-mist: #E8EDE8;
+  --charcoal: #252D2A;
+  --pure-white: #FFFFFF;
+  --muted-grey: #8B9891;
+
+  /* Semantic Surfaces (Light Mode) */
+  --bg-app: var(--soft-ivory);
+  --bg-surface: var(--pure-white);
+  --bg-surface-alt: var(--sage-mist);
+  --bg-sidebar: var(--forest-green);
+  --text-primary: var(--charcoal);
+  --text-secondary: #53605B;
+  --text-muted: var(--muted-grey);
+  --border-color: rgba(37, 45, 42, 0.10);
+  --border-strong: rgba(37, 45, 42, 0.18);
+
+  /* Status Colors (used strictly for attendance/leave/workflow states) */
+  --status-success: #1F7A4D;
+  --status-success-bg: rgba(31, 122, 77, 0.12);
+  --status-warning: #B7791F;
+  --status-warning-bg: rgba(183, 121, 31, 0.12);
+  --status-danger: #C53030;
+  --status-danger-bg: rgba(197, 48, 48, 0.12);
+  --status-info: #2B6CB0;
+  --status-info-bg: rgba(43, 108, 176, 0.12);
+
+  /* Typography */
+  --font-heading: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radii & Shadows */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --shadow-xs: 0 1px 2px rgba(25, 59, 53, 0.04);
+  --shadow-sm: 0 4px 14px rgba(25, 59, 53, 0.06);
+  --shadow-md: 0 10px 30px rgba(25, 59, 53, 0.09);
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 76px;
+  --topbar-height: 64px;
+  --transition-fast: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-app: #121816;
+  --bg-surface: #1A221F;
+  --bg-surface-alt: #222C28;
+  --bg-sidebar: #102622;
+  --text-primary: #F1F3F0;
+  --text-secondary: #B7C2BC;
+  --text-muted: #8B9891;
+  --border-color: rgba(247, 246, 242, 0.09);
+  --border-strong: rgba(247, 246, 242, 0.18);
+  --forest-green-soft: rgba(198, 167, 123, 0.12);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.42);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.num-metric {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+

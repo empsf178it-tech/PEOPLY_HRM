@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Performance — PEOPLY HRMS</title>
+  <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="peoply-app">
+    <aside class="peoply-sidebar" id="peoplySidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="peoply-main">
+      <header class="peoply-topbar" id="peoplyTopbar"></header>
+      <main class="peoply-content page-enter">
+        <div class="page-header">
+          <div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div>
+          <button class="btn-peoply" data-bs-toggle="modal" data-bs-target="#reviewModal">Add Review</button>
+        </div>
+        <div class="peoply-panel">
+          <div class="peoply-table-wrap">
+            <table class="peoply-table">
+              <thead><tr><th>Employee</th><th>Period</th><th>Rating</th><th>Feedback</th><th>Status</th></tr></thead>
+              <tbody id="revBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="revForm">
+        <div class="modal-header"><h5 class="modal-title font-heading">Submit Performance Review</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label">Employee *</label><select class="form-select" name="employee" id="revEmpSelect" required></select></div>
+          <div class="mb-3"><label class="form-label">Review Period *</label><input class="form-control" name="review_period" placeholder="e.g. Q4 2026" required></div>
+          <div class="mb-3"><label class="form-label">Rating (1.0 - 5.0) *</label><input type="number" step="0.1" min="1" max="5" class="form-control" name="rating" value="4.2" required></div>
+          <div class="mb-3"><label class="form-label">Manager Feedback *</label><textarea class="form-control" name="manager_feedback" rows="3" required></textarea></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn-peoply">Submit Review</button></div>
+      </form>
+    </div>
+  </div>
+  <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
+  <script>
+    async function loadRevs() {
+      const [revs, team] = await Promise.all([PeoplyAPI.get('/performance/reviews/'), PeoplyAPI.get('/employees/?my_team=true')]);
+      document.getElementById('revBody').innerHTML = PeoplyUI.unwrapList(revs).map((r) => `<tr><td><strong>${PeoplyUI.escapeHtml(r.employee_name)}</strong></td><td>${PeoplyUI.escapeHtml(r.review_period)}</td><td class="num-metric fw-semibold">${r.rating} / 5</td><td>${PeoplyUI.escapeHtml(r.manager_feedback)}</td><td>${PeoplyUI.statusBadge(r.status)}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted py-4">No reviews yet.</td></tr>';
+      document.getElementById('revEmpSelect').innerHTML = PeoplyUI.unwrapList(team).map((e) => `<option value="${e.id}">${PeoplyUI.escapeHtml(e.full_name)}</option>`).join('');
+    }
+    document.getElementById('revForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await PeoplyAPI.post('/performance/reviews/', Object.fromEntries(new FormData(e.target).entries()));
+        bootstrap.Modal.getInstance(document.getElementById('reviewModal')).hide();
+        e.target.reset(); PeoplyUI.toast('Review submitted.'); loadRevs();
+      } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+    });
+    (async () => {
+      const u = await PeoplyShell.init({ pageTitle: 'Team Performance', breadcrumb: 'Manager / Performance', activeNav: 'performance', allowedRoles: ['MANAGER', 'SUPER_ADMIN', 'HR_ADMIN'] });
+      if (u) loadRevs();
+    })();
+  </script>
+</body>
+</html>
+
