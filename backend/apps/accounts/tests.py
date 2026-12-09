@@ -126,17 +126,36 @@ class PeoplyEndToEndAPITests(APITestCase):
         self.assertEqual(xlsx.status_code, status.HTTP_200_OK)
 
     def test_forgot_and_reset_password_via_otp(self):
+        import re
+        from django.core import mail
         from django.test import override_settings
         from apps.accounts.models import PasswordResetToken
 
-        with override_settings(DEBUG=True):
+        with override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend'):
             res = self.client.post('/api/v1/auth/forgot-password/', {'email': 'employee@peoply.local'}, format='json')
             self.assertEqual(res.status_code, status.HTTP_200_OK)
-            otp = res.data.get('dev_otp')
-            self.assertEqual(len(otp), 6)
+            self.assertNotIn('dev_otp', res.data)
+            self.assertEqual(len(mail.outbox), 1)
+            match = re.search(r'\b(\d{6})\b', mail.outbox[0].body)
+            self.assertIsNotNone(match)
+            otp = match.group(1)
 
         token_obj = PasswordResetToken.objects.filter(user__email='employee@peoply.local', otp_code=otp).first()
         self.assertIsNotNone(token_obj)
+
+        bad_verify = self.client.post(
+            '/api/v1/auth/verify-otp/',
+            {'email': 'employee@peoply.local', 'otp': '000000'},
+            format='json',
+        )
+        self.assertEqual(bad_verify.status_code, status.HTTP_400_BAD_REQUEST)
+
+        good_verify = self.client.post(
+            '/api/v1/auth/verify-otp/',
+            {'email': 'employee@peoply.local', 'otp': otp},
+            format='json',
+        )
+        self.assertEqual(good_verify.status_code, status.HTTP_200_OK)
 
         reset_res = self.client.post(
             '/api/v1/auth/reset-password/',

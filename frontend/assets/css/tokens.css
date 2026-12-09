@@ -1,7 +1,7 @@
 :root {
   /* Official PEOPLY Palette — Orange Theme */
   --forest-green: #FF6B00;
-  --forest-green-hover: #F97316;
+  --forest-green-hover: #EA580C;
   --forest-green-soft: rgba(255, 107, 0, 0.08);
   --champagne-gold: #FF9500;
   --champagne-gold-soft: rgba(255, 149, 0, 0.16);
@@ -114,7 +114,7 @@ html, body {
   font-size: 14px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {

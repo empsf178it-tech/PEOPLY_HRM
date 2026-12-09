@@ -170,6 +170,39 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     on_break: false,
   };
 
+  function buildSimplePdf(title, lines) {
+    const clean = (s) => String(s ?? '').replace(/[^\x20-\x7E]/g, '-').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+    const ops = ['BT', '/F1 16 Tf', '50 760 Td', `(${clean(title)}) Tj`, '/F1 11 Tf', '0 -26 Td'];
+    lines.forEach((line, idx) => {
+      if (idx > 0) ops.push('0 -18 Td');
+      ops.push(`(${clean(line)}) Tj`);
+    });
+    ops.push('ET');
+    const stream = ops.join('\n');
+    const objects = [
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+      `4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`,
+      '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    ];
+    let pdf = '%PDF-1.4\n';
+    const offsets = [0];
+    objects.forEach((obj) => {
+      offsets.push(pdf.length);
+      pdf += obj;
+    });
+    const xrefStart = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= objects.length; i++) {
+      pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+    const bytes = new Uint8Array(pdf.length);
+    for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+    return bytes;
+  }
+
   function currentUser() {
     try { return JSON.parse(localStorage.getItem('peoply_user')) || USERS['employee@peoply.local']; }
     catch { return USERS['employee@peoply.local']; }
@@ -266,11 +299,11 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
       return u;
     }
     if (path === '/auth/logout/') return { success: true };
-    if (path === '/auth/change-password/' || path === '/auth/reset-password/') {
+    if (path === '/auth/change-password/') {
       return { success: true, message: 'Password updated (demo mode).' };
     }
-    if (path === '/auth/forgot-password/') {
-      return { success: true, message: '6-digit OTP generated (demo mode).', dev_otp: '123456' };
+    if (path === '/auth/forgot-password/' || path === '/auth/verify-otp/' || path === '/auth/reset-password/') {
+      throw new Error('Cannot send real OTP email: Django backend is not reachable at ' + (localStorage.getItem('peoply_api_base') || 'http://127.0.0.1:8000/api/v1') + '.');
     }
     if (path === '/auth/settings/') {
       if (method === 'PATCH') {
@@ -575,18 +608,16 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     if (path.startsWith('/payroll/records/') && path.endsWith('/download_payslip/')) {
       const id = Number(path.split('/')[3]);
       const rec = PAYROLL_RECORDS.find((p) => p.id === id) || PAYROLL_RECORDS[0];
-      const text = [
-        'PEOPLY ENTERPRISE HRMS — PAYSLIP (DEMO)',
-        '======================================',
-        `Employee : ${rec.employee_name} (${rec.employee_code})`,
-        `Period   : ${String(rec.month).padStart(2, '0')}/${rec.year}`,
-        `Status   : ${rec.status}`,
-        '--------------------------------------',
+      const pdfBytes = buildSimplePdf('PEOPLY ENTERPRISE HRMS - PAYSLIP', [
+        `Employee         : ${rec.employee_name} (${rec.employee_code})`,
+        `Pay Period       : ${String(rec.month).padStart(2, '0')}/${rec.year}`,
+        `Payment Status   : ${rec.status}`,
+        '------------------------------------------------------------',
         `Gross Salary     : INR ${rec.gross_salary}`,
         `Total Deductions : INR ${rec.total_deductions}`,
         `Net Salary       : INR ${rec.net_salary}`,
-      ].join('\n');
-      return { _demoDownload: true, content: text, mimeType: 'text/plain;charset=utf-8', filename: `payslip_${rec.employee_code}_${rec.month}_${rec.year}.txt` };
+      ]);
+      return { _demoDownload: true, content: pdfBytes, mimeType: 'application/pdf', filename: `payslip_${rec.employee_code}_${rec.month}_${rec.year}.pdf` };
     }
     if (path === '/payroll/structures/') {
       if (method === 'POST') {
@@ -633,11 +664,18 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     if (path.startsWith('/documents/') && path.endsWith('/download/')) {
       const id = Number(path.split('/')[2]);
       const doc = DOCUMENTS.find((d) => d.id === id) || DOCUMENTS[0];
+      const pdfBytes = buildSimplePdf('PEOPLY DOCUMENT', [
+        `Title      : ${doc.title}`,
+        `Employee   : ${doc.employee_name}`,
+        `Category   : ${doc.category}`,
+        `Uploaded   : ${doc.created_at}`,
+        `Expiry     : ${doc.expiry_date || 'N/A'}`,
+      ]);
       return {
         _demoDownload: true,
-        content: `PEOPLY DOCUMENT PREVIEW (DEMO)\nTitle: ${doc.title}\nEmployee: ${doc.employee_name}\nCategory: ${doc.category}\nUploaded: ${doc.created_at}\n`,
-        mimeType: 'text/plain;charset=utf-8',
-        filename: `${doc.title.replace(/\s+/g, '_')}.txt`,
+        content: pdfBytes,
+        mimeType: 'application/pdf',
+        filename: `${doc.title.replace(/\s+/g, '_')}.pdf`,
       };
     }
     if (path.startsWith('/documents/') && method === 'DELETE') {
@@ -666,8 +704,18 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     if (path === '/reports/summary/') return buildReportSummary(params);
     if (path === '/reports/export/') {
       const rep = buildReportSummary(params);
+      const fmt = params.get('export_format') || 'pdf';
+      const repType = params.get('type') || 'report';
+      if (fmt === 'pdf') {
+        const lines = [
+          rep.headers.join(' | '),
+          '------------------------------------------------------------',
+          ...rep.rows.slice(0, 30).map((r) => r.join(' | ')),
+        ];
+        return { _demoDownload: true, content: buildSimplePdf(rep.title, lines), mimeType: 'application/pdf', filename: `peoply_${repType}_report.pdf` };
+      }
       const csv = [rep.headers.join(','), ...rep.rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
-      return { _demoDownload: true, content: csv, mimeType: 'text/csv;charset=utf-8', filename: `peoply_${params.get('type') || 'report'}_demo.csv` };
+      return { _demoDownload: true, content: csv, mimeType: 'text/csv;charset=utf-8', filename: `peoply_${repType}_report.csv` };
     }
 
     // Recruitment

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard — PEOPLY HRMS</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/peoply-mark.svg">
   <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/layout.css">
@@ -37,7 +38,7 @@
             <div class="page-breadcrumb" id="pageBreadcrumb"></div>
             <h1 class="page-title" id="pageTitle"></h1>
           </div>
-          <div class="d-flex flex-wrap gap-2 dashboard-header-actions">
+          <div class="d-flex flex-wrap gap-2 dashboard-header-actions" id="dashboardHeaderActions">
             <a href="employees.html" class="btn-peoply"><i data-lucide="user-plus" style="width:16px;"></i> Add Employee</a>
             <a href="payroll.html" class="btn-peoply-outline"><i data-lucide="wallet" style="width:16px;"></i> Run Payroll</a>
             <a href="reports.html" class="btn-peoply-outline"><i data-lucide="file-spreadsheet" style="width:16px;"></i> Reports</a>
@@ -91,7 +92,7 @@
             </div>
             <div class="peoply-panel">
               <div class="panel-header">
-                <h2 class="panel-title">Recent System Activity</h2>
+                <h2 class="panel-title" id="activityPanelTitle">Recent System Activity</h2>
               </div>
               <div id="recentActivityList" style="max-height:220px;overflow-y:auto;"></div>
             </div>
@@ -110,7 +111,7 @@
   <script src="../assets/js/ui.js"></script>
   <script src="../assets/js/layout.js"></script>
   <script>
-    let attChartInstance, deptChartInstance, lastDashboardData;
+    let attChartInstance, deptChartInstance, lastDashboardData, currentRole = 'SUPER_ADMIN';
 
     function getChartPalette() {
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -176,14 +177,24 @@
       const data = await PeoplyAPI.get('/reports/dashboard/');
       lastDashboardData = data;
       const k = data.kpis || {};
-      const kpiItems = [
-        { label: 'Total Employees', val: k.total_employees, icon: 'users' },
-        { label: 'Present Today', val: k.present_today, icon: 'user-check' },
-        { label: 'Absent Today', val: k.absent_today, icon: 'user-x' },
-        { label: 'On Leave', val: k.on_leave_today, icon: 'calendar-off' },
-        { label: 'New Joiners (30d)', val: k.new_joiners, icon: 'sparkles' },
-        { label: 'Open Positions', val: k.open_positions, icon: 'briefcase' },
-      ];
+      const pendingLeavesCount = (data.pending_leave_approvals || []).length;
+      const kpiItems = currentRole === 'HR_ADMIN'
+        ? [
+            { label: 'Total Workforce', val: k.total_employees, icon: 'users' },
+            { label: 'Present Today', val: k.present_today, icon: 'user-check' },
+            { label: 'Pending Leaves', val: pendingLeavesCount, icon: 'clock' },
+            { label: 'On Leave Today', val: k.on_leave_today, icon: 'calendar-off' },
+            { label: 'New Joiners (30d)', val: k.new_joiners, icon: 'sparkles' },
+            { label: 'Open Positions', val: k.open_positions, icon: 'briefcase' },
+          ]
+        : [
+            { label: 'Total Employees', val: k.total_employees, icon: 'users' },
+            { label: 'Present Today', val: k.present_today, icon: 'user-check' },
+            { label: 'Absent Today', val: k.absent_today, icon: 'user-x' },
+            { label: 'On Leave', val: k.on_leave_today, icon: 'calendar-off' },
+            { label: 'New Joiners (30d)', val: k.new_joiners, icon: 'sparkles' },
+            { label: 'Open Positions', val: k.open_positions, icon: 'briefcase' },
+          ];
       document.getElementById('adminKpis').innerHTML = kpiItems.map((item) => `
         <div class="kpi-tile stagger-item">
           <div>
@@ -256,7 +267,29 @@
         activeNav: 'dashboard',
         allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'],
       });
-      if (user) loadDashboard();
+      if (!user) return;
+      currentRole = user.role_name || 'SUPER_ADMIN';
+      if (currentRole === 'HR_ADMIN') {
+        document.getElementById('pageTitle').textContent = 'HR Operations Dashboard';
+        document.getElementById('pageBreadcrumb').textContent = 'PEOPLY / People & Culture';
+        document.getElementById('activityPanelTitle').textContent = 'Recent HR Activity';
+        document.getElementById('dashboardHeaderActions').innerHTML = `
+          <a href="employees.html" class="btn-peoply"><i data-lucide="user-plus" style="width:16px;"></i> Add Employee</a>
+          <a href="leaves.html" class="btn-peoply-outline"><i data-lucide="calendar-off" style="width:16px;"></i> Leave Queue</a>
+          <a href="recruitment.html" class="btn-peoply-outline"><i data-lucide="briefcase" style="width:16px;"></i> Recruitment</a>
+          <a href="payroll.html" class="btn-peoply-outline"><i data-lucide="wallet" style="width:16px;"></i> Run Payroll</a>
+        `;
+      } else {
+        document.getElementById('pageTitle').textContent = 'Super Admin Executive Dashboard';
+        document.getElementById('pageBreadcrumb').textContent = 'PEOPLY / Executive & System Control';
+        document.getElementById('dashboardHeaderActions').innerHTML = `
+          <a href="employees.html" class="btn-peoply"><i data-lucide="user-plus" style="width:16px;"></i> Add Employee</a>
+          <a href="payroll.html" class="btn-peoply-outline"><i data-lucide="wallet" style="width:16px;"></i> Run Payroll</a>
+          <a href="settings.html" class="btn-peoply-outline"><i data-lucide="settings" style="width:16px;"></i> System Settings</a>
+          <a href="reports.html" class="btn-peoply-outline"><i data-lucide="file-spreadsheet" style="width:16px;"></i> Reports</a>
+        `;
+      }
+      loadDashboard();
     })();
   </script>
 </body>

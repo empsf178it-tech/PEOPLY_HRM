@@ -96,7 +96,10 @@
 
 .btn-peoply:hover {
   background: var(--forest-green-hover);
+  border-color: var(--forest-green-hover);
   color: var(--pure-white);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 107, 0, 0.28);
 }
 
 .btn-peoply-gold {
@@ -111,6 +114,14 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-peoply-gold:hover {
+  background: #E08200;
+  border-color: #E08200;
+  color: #1C1917;
+  transform: translateY(-1px);
 }
 
 .btn-peoply-outline {
@@ -125,11 +136,25 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .btn-peoply-outline:hover {
-  background: var(--bg-surface-alt);
-  color: var(--text-primary);
+  background: var(--forest-green-soft);
+  border-color: var(--forest-green);
+  color: var(--forest-green);
+}
+
+.peoply-link {
+  color: var(--forest-green);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.peoply-link:hover {
+  color: var(--forest-green-hover);
+  text-decoration: underline;
 }
 
 /* Tables */

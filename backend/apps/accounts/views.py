@@ -1,6 +1,7 @@
 from datetime import timedelta
 import logging
 import secrets
+import threading
 from django.core.mail import send_mail
 from django.conf import settings
 from django.utils import timezone
@@ -32,6 +33,7 @@ from apps.accounts.serializers import (
     RoleSerializer,
     UserCreateSerializer,
     UserSerializer,
+    VerifyOTPSerializer,
 )
 from apps.accounts.utils import log_audit
 
@@ -113,39 +115,69 @@ class ForgotPasswordView(APIView):
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data['email'].strip().lower()
         user = User.objects.filter(email__iexact=email, is_active=True).first()
-        reset_token_str = None
-        otp_code = None
-        if user:
-            otp_code = f'{secrets.randbelow(1000000):06d}'
-            token_obj = PasswordResetToken.objects.create(
-                user=user,
-                otp_code=otp_code,
-                expires_at=timezone.now() + timedelta(minutes=15),
+        if not user:
+            return Response(
+                {'success': False, 'message': 'No active account found with that email.'},
+                status=status.HTTP_404_NOT_FOUND,
             )
-            reset_token_str = str(token_obj.token)
+
+        otp_code = f'{secrets.randbelow(1000000):06d}'
+        PasswordResetToken.objects.create(
+            user=user,
+            otp_code=otp_code,
+            expires_at=timezone.now() + timedelta(minutes=15),
+        )
+        subject = 'PEOPLY Password Reset OTP'
+        body = (
+            f'Hi {user.full_name},\n\n'
+            f'Your 6-digit password reset OTP is: {otp_code}\n'
+            f'This OTP expires in 15 minutes.\n\n'
+            f'If you did not request this, please ignore this email.'
+        )
+
+        def _dispatch_otp_mail():
             try:
                 send_mail(
-                    subject='PEOPLY Password Reset OTP',
-                    message=(
-                        f'Hi {user.full_name},\n\n'
-                        f'Your 6-digit password reset OTP is: {otp_code}\n'
-                        f'This OTP expires in 15 minutes.\n\n'
-                        f'If you did not request this, please ignore this email.'
-                    ),
+                    subject=subject,
+                    message=body,
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     recipient_list=[user.email],
                     fail_silently=False,
                 )
             except Exception:
                 logging.getLogger(__name__).exception('Failed to send password reset OTP to %s', user.email)
-        payload = {
+
+        if 'locmem' in settings.EMAIL_BACKEND:
+            _dispatch_otp_mail()
+        else:
+            threading.Thread(target=_dispatch_otp_mail, daemon=True).start()
+
+        return Response({
             'success': True,
-            'message': 'If an active account exists with that email, a 6-digit OTP has been sent.',
-        }
-        if settings.DEBUG and otp_code:
-            payload['dev_otp'] = otp_code
-            payload['dev_reset_token'] = reset_token_str
-        return Response(payload)
+            'message': '6-digit OTP has been sent to your email.',
+        })
+
+
+class VerifyOTPView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = VerifyOTPSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data['email'].strip().lower()
+        otp = serializer.validated_data['otp'].strip()
+        token_obj = PasswordResetToken.objects.filter(
+            user__email__iexact=email,
+            otp_code=otp,
+            is_used=False,
+            expires_at__gt=timezone.now(),
+        ).first()
+        if not token_obj:
+            return Response(
+                {'success': False, 'message': 'Invalid or expired 6-digit OTP.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response({'success': True, 'message': 'OTP verified. Please set your new password.'})
 
 
 class ResetPasswordView(APIView):
