@@ -86,6 +86,7 @@
   padding: 8px 16px;
   font-size: 13.5px;
   font-weight: 500;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -100,12 +101,13 @@
 
 .btn-peoply-gold {
   background: var(--champagne-gold);
-  color: #193B35;
+  color: #1C1917;
   border: 1px solid var(--champagne-gold);
   border-radius: var(--radius-sm);
   padding: 8px 16px;
   font-size: 13.5px;
   font-weight: 600;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -119,6 +121,7 @@
   padding: 8px 14px;
   font-size: 13.5px;
   font-weight: 500;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -133,6 +136,7 @@
 .peoply-table-wrap {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .peoply-table {
@@ -148,17 +152,38 @@
   letter-spacing: 0.05em;
   color: var(--text-muted);
   font-weight: 600;
-  padding: 11px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-surface-alt);
-  white-space: nowrap;
 }
 
 .peoply-table tbody td {
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border-color);
   color: var(--text-primary);
   vertical-align: middle;
+}
+
+.peoply-table tbody td .btn-sm,
+.peoply-table tbody td .btn-peoply-outline.btn-sm {
+  min-width: 0;
+  padding: 4px 10px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.peoply-table tbody td .form-select-sm {
+  min-width: 120px;
+  height: 30px;
+  vertical-align: middle;
+}
+
+.peoply-table tbody td .btn-sm.me-1,
+.peoply-table tbody td .form-select-sm.me-1 {
+  margin-right: 0.35rem !important;
 }
 
 .peoply-table tbody tr:hover {
@@ -191,6 +216,15 @@
   border-radius: var(--radius-sm);
   font-size: 13.5px;
   padding: 8px 12px;
+}
+
+.form-select {
+  padding-right: 36px;
+}
+
+.form-select-sm {
+  font-size: 12.5px;
+  padding: 5px 32px 5px 10px;
 }
 
 .form-control:focus, .form-select:focus {
@@ -234,7 +268,7 @@
   height: 34px;
   border-radius: 50%;
   background: var(--forest-green);
-  color: var(--champagne-gold);
+  color: var(--pure-white);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -281,4 +315,47 @@
 .peoply-toast.toast-success { border-left-color: var(--status-success); }
 .peoply-toast.toast-error { border-left-color: var(--status-danger); }
 .peoply-toast.toast-warning { border-left-color: var(--status-warning); }
+
+@media (max-width: 767.98px) {
+  .page-header > .btn-peoply,
+  .page-header > .btn-peoply-outline,
+  .page-header > .btn-peoply-gold,
+  .page-header > div > .btn-peoply,
+  .page-header > div > .btn-peoply-outline,
+  .page-header > div > .btn-peoply-gold {
+    width: 100%;
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  .page-header > .d-flex {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .nav-tabs {
+    flex-direction: column;
+    border-bottom: none;
+    gap: 8px;
+  }
+
+  .nav-tabs .nav-item {
+    width: 100%;
+  }
+
+  .nav-tabs .nav-link {
+    width: 100%;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .nav-tabs .nav-link.active {
+    background: var(--forest-green);
+    color: var(--pure-white);
+    border-color: var(--forest-green);
+  }
+}
 

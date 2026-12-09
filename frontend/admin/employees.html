@@ -9,6 +9,23 @@
   <link rel="stylesheet" href="../assets/css/layout.css">
   <link rel="stylesheet" href="../assets/css/components.css">
   <link rel="stylesheet" href="../assets/css/animations.css">
+  <style>
+    .emp-actions .btn {
+      min-width: 78px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #addEmpModal .modal-footer {
+      justify-content: center;
+      gap: 12px;
+    }
+    #addEmpModal .modal-footer .btn-peoply,
+    #addEmpModal .modal-footer .btn-peoply-outline {
+      min-width: 150px;
+      justify-content: center;
+    }
+  </style>
 </head>
 <body>
   <div class="peoply-app">
@@ -102,6 +119,7 @@
 
   <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
   <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/demo-mock.js"></script>
   <script src="../assets/js/api.js"></script>
   <script src="../assets/js/theme.js"></script>
   <script src="../assets/js/ui.js"></script>
@@ -156,8 +174,10 @@
             <td>${PeoplyUI.formatDate(e.joining_date)}</td>
             <td>${PeoplyUI.statusBadge(e.employment_status)}</td>
             <td>
-              <a href="employee-profile.html?id=${e.id}" class="btn btn-sm btn-outline-secondary me-1">View</a>
-              ${e.employment_status !== 'OFFBOARDED' ? `<button class="btn btn-sm btn-outline-danger" onclick="offboardEmp(${e.id})">Offboard</button>` : ''}
+              <div class="d-flex align-items-center gap-2 emp-actions">
+                <a href="employee-profile.html?id=${e.id}" class="btn btn-sm btn-outline-secondary text-nowrap">View</a>
+                ${e.employment_status !== 'OFFBOARDED' ? `<button class="btn btn-sm btn-outline-danger text-nowrap" onclick="offboardEmp(${e.id})">Offboard</button>` : ''}
+              </div>
             </td>
           </tr>`).join('')
         : '<tr><td colspan="8" class="text-center text-muted py-4">No employees match your filters.</td></tr>';

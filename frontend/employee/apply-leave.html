@@ -17,7 +17,7 @@
         <div class="page-header"><div><div class="page-breadcrumb" id="pageBreadcrumb"></div><h1 class="page-title" id="pageTitle"></h1></div></div>
         <div class="row g-3">
           <div class="col-lg-7">
-            <form class="peoply-panel" id="applyLeaveForm">
+            <form class="peoply-panel h-100" id="applyLeaveForm">
               <div class="mb-3"><label class="form-label">Leave Type *</label><select class="form-select" name="leave_type" id="ltSelect" required></select></div>
               <div class="row g-2 mb-3">
                 <div class="col-md-6"><label class="form-label">Start Date *</label><input type="date" class="form-control" name="start_date" required></div>
@@ -29,7 +29,7 @@
             </form>
           </div>
           <div class="col-lg-5">
-            <div class="peoply-panel">
+            <div class="peoply-panel h-100">
               <div class="panel-header"><h2 class="panel-title">Your Leave Balances</h2></div>
               <div id="balList"></div>
             </div>
@@ -40,6 +40,7 @@
   </div>
   <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
   <script src="../assets/vendor/lucide.min.js"></script>
+  <script src="../assets/js/demo-mock.js"></script>
   <script src="../assets/js/api.js"></script><script src="../assets/js/theme.js"></script><script src="../assets/js/ui.js"></script><script src="../assets/js/layout.js"></script>
   <script>
     async function loadMeta() {

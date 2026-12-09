@@ -2,12 +2,14 @@ const PeoplyTheme = (() => {
   function apply(theme) {
     const t = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.setAttribute('data-bs-theme', t);
     localStorage.setItem('peoply_theme', t);
     const icon = document.getElementById('themeToggleIcon');
     if (icon) {
       icon.setAttribute('data-lucide', t === 'dark' ? 'sun' : 'moon');
       if (window.lucide) lucide.createIcons();
     }
+    window.dispatchEvent(new CustomEvent('peoply:themechange', { detail: { theme: t } }));
   }
 
   function init() {

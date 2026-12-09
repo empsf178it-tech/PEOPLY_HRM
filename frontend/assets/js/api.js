@@ -52,7 +52,23 @@ const PeoplyAPI = (() => {
       headers['Authorization'] = `Bearer ${access}`;
     }
 
-    const res = await fetch(`${getBaseUrl()}${endpoint}`, { ...options, headers });
+    let res;
+    try {
+      res = await fetch(`${getBaseUrl()}${endpoint}`, { ...options, headers });
+    } catch (networkErr) {
+      if (window.PeoplyDemoMock) {
+        let bodyObj = {};
+        if (typeof options.body === 'string') {
+          bodyObj = JSON.parse(options.body || '{}');
+        } else if (options.body instanceof FormData) {
+          options.body.forEach((v, k) => {
+            bodyObj[k] = v instanceof File ? v.name : v;
+          });
+        }
+        return window.PeoplyDemoMock.handle(options.method || 'GET', endpoint, bodyObj);
+      }
+      throw networkErr;
+    }
 
     if (res.status === 401 && !options.skipAuth && !_retried) {
       const refreshed = await refreshAccessToken();
@@ -95,15 +111,27 @@ const PeoplyAPI = (() => {
     del: (ep) => request(ep, { method: 'DELETE' }),
     async download(ep, filename) {
       const res = await request(ep, { method: 'GET', rawResponse: true });
-      const blob = await res.blob();
+      let blob;
+      let outName = filename;
+      if (res && typeof res.blob === 'function') {
+        blob = await res.blob();
+      } else {
+        const content = res?.content ?? JSON.stringify(res || {}, null, 2);
+        const mimeType = res?.mimeType || 'text/plain;charset=utf-8';
+        if (res?.filename) outName = res.filename;
+        blob = new Blob([content], { type: mimeType });
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = outName;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+      if (res?._demoDownload && window.PeoplyUI) {
+        PeoplyUI.toast(`Downloaded ${outName} (demo mode).`, 'success');
+      }
     },
   };
 })();

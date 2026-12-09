@@ -1,26 +1,26 @@
 :root {
-  /* Official PEOPLY Palette */
-  --forest-green: #193B35;
-  --forest-green-hover: #122C27;
-  --forest-green-soft: rgba(25, 59, 53, 0.08);
-  --champagne-gold: #C6A77B;
-  --champagne-gold-soft: rgba(198, 167, 123, 0.16);
-  --soft-ivory: #F7F6F2;
-  --sage-mist: #E8EDE8;
-  --charcoal: #252D2A;
+  /* Official PEOPLY Palette — Orange Theme */
+  --forest-green: #FF6B00;
+  --forest-green-hover: #F97316;
+  --forest-green-soft: rgba(255, 107, 0, 0.08);
+  --champagne-gold: #FF9500;
+  --champagne-gold-soft: rgba(255, 149, 0, 0.16);
+  --soft-ivory: #FFF7ED;
+  --sage-mist: #FFEDD5;
+  --charcoal: #1C1917;
   --pure-white: #FFFFFF;
-  --muted-grey: #8B9891;
+  --muted-grey: #78716C;
 
   /* Semantic Surfaces (Light Mode) */
   --bg-app: var(--soft-ivory);
   --bg-surface: var(--pure-white);
   --bg-surface-alt: var(--sage-mist);
-  --bg-sidebar: var(--forest-green);
+  --bg-sidebar: #1C1917;
   --text-primary: var(--charcoal);
-  --text-secondary: #53605B;
+  --text-secondary: #57534E;
   --text-muted: var(--muted-grey);
-  --border-color: rgba(37, 45, 42, 0.10);
-  --border-strong: rgba(37, 45, 42, 0.18);
+  --border-color: rgba(28, 25, 23, 0.10);
+  --border-strong: rgba(28, 25, 23, 0.18);
 
   /* Status Colors (used strictly for attendance/leave/workflow states) */
   --status-success: #1F7A4D;
@@ -40,9 +40,9 @@
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
-  --shadow-xs: 0 1px 2px rgba(25, 59, 53, 0.04);
-  --shadow-sm: 0 4px 14px rgba(25, 59, 53, 0.06);
-  --shadow-md: 0 10px 30px rgba(25, 59, 53, 0.09);
+  --shadow-xs: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-sm: 0 4px 14px rgba(28, 25, 23, 0.06);
+  --shadow-md: 0 10px 30px rgba(28, 25, 23, 0.09);
 
   /* Layout */
   --sidebar-width: 260px;
@@ -53,19 +53,52 @@
 }
 
 [data-theme="dark"] {
-  --bg-app: #121816;
-  --bg-surface: #1A221F;
-  --bg-surface-alt: #222C28;
-  --bg-sidebar: #102622;
-  --text-primary: #F1F3F0;
-  --text-secondary: #B7C2BC;
-  --text-muted: #8B9891;
-  --border-color: rgba(247, 246, 242, 0.09);
-  --border-strong: rgba(247, 246, 242, 0.18);
-  --forest-green-soft: rgba(198, 167, 123, 0.12);
+  --bg-app: #141210;
+  --bg-surface: #1C1917;
+  --bg-surface-alt: #292524;
+  --bg-sidebar: #12100E;
+  --text-primary: #FFF7ED;
+  --text-secondary: #FED7AA;
+  --text-muted: #A8A29E;
+  --border-color: rgba(255, 247, 237, 0.10);
+  --border-strong: rgba(255, 247, 237, 0.20);
+  --forest-green-soft: rgba(255, 107, 0, 0.15);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.30);
   --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme="dark"] .text-muted {
+  color: #E2E8F0 !important;
+}
+
+[data-theme="dark"] .form-label {
+  color: #FFF7ED;
+}
+
+[data-theme="dark"] .form-control::placeholder,
+[data-theme="dark"] .form-select::placeholder {
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] .badge.bg-light {
+  background-color: var(--bg-surface-alt) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-strong) !important;
+}
+
+[data-theme="dark"] .nav-tabs {
+  border-bottom-color: var(--border-color);
+}
+
+[data-theme="dark"] .nav-tabs .nav-link {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .nav-tabs .nav-link.active {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-color) var(--border-color) var(--bg-surface);
 }
 
 * {

@@ -9,6 +9,21 @@
   <link rel="stylesheet" href="../assets/css/layout.css">
   <link rel="stylesheet" href="../assets/css/components.css">
   <link rel="stylesheet" href="../assets/css/animations.css">
+  <style>
+    .dashboard-header-actions > a {
+      text-decoration: none;
+    }
+    @media (max-width: 767.98px) {
+      .dashboard-header-actions {
+        width: 100%;
+        flex-direction: column;
+      }
+      .dashboard-header-actions > a {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="peoply-app">
@@ -22,7 +37,7 @@
             <div class="page-breadcrumb" id="pageBreadcrumb"></div>
             <h1 class="page-title" id="pageTitle"></h1>
           </div>
-          <div class="d-flex flex-wrap gap-2">
+          <div class="d-flex flex-wrap gap-2 dashboard-header-actions">
             <a href="employees.html" class="btn-peoply"><i data-lucide="user-plus" style="width:16px;"></i> Add Employee</a>
             <a href="payroll.html" class="btn-peoply-outline"><i data-lucide="wallet" style="width:16px;"></i> Run Payroll</a>
             <a href="reports.html" class="btn-peoply-outline"><i data-lucide="file-spreadsheet" style="width:16px;"></i> Reports</a>
@@ -89,15 +104,77 @@
   <script src="../assets/vendor/bootstrap.bundle.min.js"></script>
   <script src="../assets/vendor/lucide.min.js"></script>
   <script src="../assets/vendor/chart.umd.min.js"></script>
+  <script src="../assets/js/demo-mock.js"></script>
   <script src="../assets/js/api.js"></script>
   <script src="../assets/js/theme.js"></script>
   <script src="../assets/js/ui.js"></script>
   <script src="../assets/js/layout.js"></script>
   <script>
-    let attChartInstance, deptChartInstance;
+    let attChartInstance, deptChartInstance, lastDashboardData;
+
+    function getChartPalette() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        text: dark ? '#E7E5E4' : '#57534E',
+        grid: dark ? 'rgba(255, 247, 237, 0.08)' : 'rgba(28, 25, 23, 0.08)',
+      };
+    }
+
+    function renderCharts(data) {
+      const pal = getChartPalette();
+
+      // Attendance Chart
+      const attCtx = document.getElementById('attendanceChart');
+      if (attChartInstance) attChartInstance.destroy();
+      attChartInstance = new Chart(attCtx, {
+        type: 'bar',
+        data: {
+          labels: (data.attendance_overview || []).map((x) => x.date),
+          datasets: [
+            { label: 'Present', data: (data.attendance_overview || []).map((x) => x.present), backgroundColor: '#FF6B00', borderRadius: 6 },
+            { label: 'Late', data: (data.attendance_overview || []).map((x) => x.late), backgroundColor: '#FF9500', borderRadius: 6 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: pal.text } } },
+          scales: {
+            x: { ticks: { color: pal.text }, grid: { display: false } },
+            y: { ticks: { color: pal.text, precision: 0 }, grid: { color: pal.grid } },
+          },
+        },
+      });
+
+      // Dept Chart
+      const deptCtx = document.getElementById('deptChart');
+      if (deptChartInstance) deptChartInstance.destroy();
+      deptChartInstance = new Chart(deptCtx, {
+        type: 'doughnut',
+        data: {
+          labels: (data.department_distribution || []).map((d) => d.name),
+          datasets: [{
+            data: (data.department_distribution || []).map((d) => d.count),
+            backgroundColor: ['#FF6B00', '#FF9500', '#F97316', '#FDBA74', '#44403C'],
+            borderWidth: 0,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: { legend: { position: 'bottom', labels: { color: pal.text } } },
+        },
+      });
+    }
+
+    window.addEventListener('peoply:themechange', () => {
+      if (lastDashboardData) renderCharts(lastDashboardData);
+    });
 
     async function loadDashboard() {
       const data = await PeoplyAPI.get('/reports/dashboard/');
+      lastDashboardData = data;
       const k = data.kpis || {};
       const kpiItems = [
         { label: 'Total Employees', val: k.total_employees, icon: 'users' },
@@ -118,36 +195,7 @@
       `).join('');
       document.querySelectorAll('[data-count]').forEach((el) => PeoplyUI.countUp(el, el.dataset.count));
 
-      // Attendance Chart
-      const attCtx = document.getElementById('attendanceChart');
-      if (attChartInstance) attChartInstance.destroy();
-      attChartInstance = new Chart(attCtx, {
-        type: 'bar',
-        data: {
-          labels: (data.attendance_overview || []).map((x) => x.date),
-          datasets: [
-            { label: 'Present', data: (data.attendance_overview || []).map((x) => x.present), backgroundColor: '#193B35', borderRadius: 6 },
-            { label: 'Late', data: (data.attendance_overview || []).map((x) => x.late), backgroundColor: '#C6A77B', borderRadius: 6 },
-          ],
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
-      });
-
-      // Dept Chart
-      const deptCtx = document.getElementById('deptChart');
-      if (deptChartInstance) deptChartInstance.destroy();
-      deptChartInstance = new Chart(deptCtx, {
-        type: 'doughnut',
-        data: {
-          labels: (data.department_distribution || []).map((d) => d.name),
-          datasets: [{
-            data: (data.department_distribution || []).map((d) => d.count),
-            backgroundColor: ['#193B35', '#C6A77B', '#4A7268', '#8B9891', '#252D2A'],
-            borderWidth: 0,
-          }],
-        },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom' } } },
-      });
+      renderCharts(data);
 
       // Pending Leaves
       const leaves = data.pending_leave_approvals || [];
@@ -160,8 +208,10 @@
             <td class="num-metric">${l.total_days}</td>
             <td>${PeoplyUI.statusBadge(l.status)}</td>
             <td>
-              <button class="btn btn-sm btn-outline-success me-1" onclick="actLeave(${l.id}, 'approve')">Approve</button>
-              <button class="btn btn-sm btn-outline-danger" onclick="actLeave(${l.id}, 'reject')">Reject</button>
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-success text-nowrap" onclick="actLeave(${l.id}, 'approve')">Approve</button>
+                <button class="btn btn-sm btn-outline-danger text-nowrap" onclick="actLeave(${l.id}, 'reject')">Reject</button>
+              </div>
             </td>
           </tr>`).join('')
         : '<tr><td colspan="6" class="text-center text-muted py-4">No pending leave approvals.</td></tr>';

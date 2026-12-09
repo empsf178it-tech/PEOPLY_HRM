@@ -140,7 +140,7 @@ const PeoplyShell = (() => {
       sidebarEl.innerHTML = `
         <div class="sidebar-brand">
           <a href="${getDashboardHome(role)}" class="sidebar-brand-link">
-            <div class="sidebar-brand-mark">P</div>
+            <div class="sidebar-brand-mark"><img src="../assets/images/peoply-mark.svg" alt="PEOPLY" width="24" height="24"></div>
             <div class="sidebar-brand-text">
               <span class="sidebar-brand-name">PEOPLY</span>
               <span class="sidebar-brand-tagline">People. Work. Growth.</span>
@@ -167,7 +167,8 @@ const PeoplyShell = (() => {
           </button>
           <div class="topbar-search">
             <i data-lucide="search" class="search-icon"></i>
-            <input type="text" id="globalSearchInput" placeholder="Search employees, modules...">
+            <input type="text" id="globalSearchInput" placeholder="Search modules... (Ctrl+K)" autocomplete="off">
+            <div id="globalSearchResults" class="topbar-search-results d-none"></div>
           </div>
         </div>
         <div class="topbar-right">
@@ -252,8 +253,57 @@ const PeoplyShell = (() => {
     }
 
     const searchInput = document.getElementById('globalSearchInput');
-    if (searchInput && onSearch) {
-      searchInput.addEventListener('input', (e) => onSearch(e.target.value));
+    const searchResults = document.getElementById('globalSearchResults');
+    if (searchInput) {
+      if (onSearch) {
+        searchInput.placeholder = 'Filter this page... (Ctrl+K)';
+        searchInput.addEventListener('input', (e) => onSearch(e.target.value));
+      } else if (searchResults) {
+        const navItems = menuSections.flatMap((sec) =>
+          sec.items.map((it) => ({ label: it.label, section: sec.section, href: it.href }))
+        );
+        const renderQuickResults = (q) => {
+          const term = q.trim().toLowerCase();
+          if (!term) {
+            searchResults.classList.add('d-none');
+            return;
+          }
+          const matches = navItems.filter(
+            (it) => it.label.toLowerCase().includes(term) || it.section.toLowerCase().includes(term)
+          );
+          searchResults.innerHTML = matches.length
+            ? matches
+                .slice(0, 7)
+                .map(
+                  (m) => `
+                  <a href="${m.href}" class="topbar-search-item">
+                    <span>${PeoplyUI.escapeHtml(m.label)}</span>
+                    <small class="text-muted">${PeoplyUI.escapeHtml(m.section)}</small>
+                  </a>`
+                )
+                .join('')
+            : '<div class="text-muted text-center py-2" style="font-size:12px;">No matching modules</div>';
+          searchResults.classList.remove('d-none');
+        };
+        searchInput.addEventListener('input', (e) => renderQuickResults(e.target.value));
+        searchInput.addEventListener('focus', (e) => {
+          if (e.target.value.trim()) renderQuickResults(e.target.value);
+        });
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.topbar-search')) searchResults.classList.add('d-none');
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        } else if (e.key === 'Escape' && searchResults) {
+          searchResults.classList.add('d-none');
+          searchInput.blur();
+        }
+      });
     }
 
     loadTopbarNotifications();
