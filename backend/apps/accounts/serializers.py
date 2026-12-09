@@ -114,8 +114,17 @@ class ForgotPasswordSerializer(serializers.Serializer):
 
 
 class ResetPasswordSerializer(serializers.Serializer):
-    token = serializers.UUIDField()
+    token = serializers.UUIDField(required=False)
+    email = serializers.EmailField(required=False)
+    otp = serializers.CharField(max_length=6, min_length=6, required=False)
     new_password = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        has_token = bool(attrs.get('token'))
+        has_otp = bool(attrs.get('otp') and attrs.get('email'))
+        if not has_token and not has_otp:
+            raise serializers.ValidationError('Provide either a reset token or email with 6-digit OTP.')
+        return attrs
 
     def validate_new_password(self, value):
         validate_password(value)

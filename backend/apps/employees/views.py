@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from apps.accounts.models import Role
 from apps.accounts.permissions import IsHRAdminOrSuperAdmin, get_user_role
 from apps.accounts.utils import log_audit
+from apps.employees.emails import send_employee_offboarding_email, send_employee_welcome_email
 from apps.employees.models import Employee
 from apps.employees.serializers import EmployeeDetailSerializer, EmployeeDirectorySerializer
 
@@ -68,8 +69,10 @@ class EmployeeViewSet(viewsets.ModelViewSet):
         return super().update(request, *args, **kwargs)
 
     def perform_create(self, serializer):
+        initial_password = self.request.data.get('initial_password', 'Peoply@123')
         emp = serializer.save()
         log_audit(self.request.user, 'CREATE', 'employees', f'Added employee {emp.employee_id} ({emp.full_name}).', emp.id, self.request)
+        send_employee_welcome_email(emp, initial_password=initial_password)
 
     def perform_destroy(self, instance):
         instance.soft_delete()
@@ -89,6 +92,7 @@ class EmployeeViewSet(viewsets.ModelViewSet):
             emp.user.is_active = False
             emp.user.save(update_fields=['is_active', 'updated_at'])
         log_audit(request.user, 'OFFBOARD', 'employees', f'Offboarded {emp.employee_id}.', emp.id, request)
+        send_employee_offboarding_email(emp)
         return Response(EmployeeDetailSerializer(emp, context={'request': request}).data)
 
     @action(detail=True, methods=['post'])

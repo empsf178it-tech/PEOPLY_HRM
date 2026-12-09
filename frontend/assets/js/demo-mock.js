@@ -266,8 +266,11 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
       return u;
     }
     if (path === '/auth/logout/') return { success: true };
-    if (path === '/auth/change-password/' || path === '/auth/forgot-password/' || path === '/auth/reset-password/') {
+    if (path === '/auth/change-password/' || path === '/auth/reset-password/') {
       return { success: true, message: 'Password updated (demo mode).' };
+    }
+    if (path === '/auth/forgot-password/') {
+      return { success: true, message: '6-digit OTP generated (demo mode).', dev_otp: '123456' };
     }
     if (path === '/auth/settings/') {
       if (method === 'PATCH') {

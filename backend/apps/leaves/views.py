@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from apps.accounts.models import CompanySettings, Role
 from apps.accounts.permissions import IsAdminOrReadOnly, IsManagerOrAbove, get_user_role
 from apps.accounts.utils import log_audit
+from apps.leaves.emails import send_leave_applied_email, send_leave_status_email
 from apps.leaves.models import LeaveApproval, LeaveBalance, LeaveRequest, LeaveType
 from apps.leaves.serializers import (
     LeaveBalanceSerializer,
@@ -121,6 +122,7 @@ class LeaveRequestViewSet(viewsets.ModelViewSet):
                 category='LEAVE',
             )
         log_audit(request.user, 'LEAVE_APPLY', 'leaves', f'{emp.employee_id} applied for {total_days}d {leave_type.code}.', leave_req.id, request)
+        send_leave_applied_email(leave_req)
         return Response(LeaveRequestSerializer(leave_req).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['post'], permission_classes=[IsManagerOrAbove])
@@ -148,6 +150,7 @@ class LeaveRequestViewSet(viewsets.ModelViewSet):
                 leave_req.status = 'PENDING_HR'
                 leave_req.save(update_fields=['status', 'updated_at'])
                 log_audit(request.user, 'LEAVE_MANAGER_APPROVE', 'leaves', f'Manager approved leave #{leave_req.id}; forwarded to HR.', leave_req.id, request)
+                send_leave_status_email(leave_req, 'Manager Approved (Forwarded to HR)', remarks=remarks)
                 return Response(LeaveRequestSerializer(leave_req).data)
 
         if role not in (Role.SUPER_ADMIN, Role.HR_ADMIN) and settings_obj.leave_approval_levels >= 2 and leave_req.status == 'PENDING_HR':
@@ -179,6 +182,7 @@ class LeaveRequestViewSet(viewsets.ModelViewSet):
                     category='LEAVE',
                 )
             log_audit(request.user, 'LEAVE_FINAL_APPROVE', 'leaves', f'Final approved leave #{leave_req.id}.', leave_req.id, request)
+            send_leave_status_email(leave_req, 'Approved', remarks=remarks)
         return Response(LeaveRequestSerializer(leave_req).data)
 
     @action(detail=True, methods=['post'], permission_classes=[IsManagerOrAbove])
@@ -207,6 +211,7 @@ class LeaveRequestViewSet(viewsets.ModelViewSet):
                 category='LEAVE',
             )
         log_audit(request.user, 'LEAVE_REJECT', 'leaves', f'Rejected leave #{leave_req.id}.', leave_req.id, request)
+        send_leave_status_email(leave_req, 'Rejected', remarks=request.data.get('remarks', ''))
         return Response(LeaveRequestSerializer(leave_req).data)
 
     @action(detail=True, methods=['post'])

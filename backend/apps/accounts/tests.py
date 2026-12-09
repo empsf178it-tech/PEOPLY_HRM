@@ -124,3 +124,26 @@ class PeoplyEndToEndAPITests(APITestCase):
 
         xlsx = self.client.get('/api/v1/reports/export/?type=employees&export_format=excel')
         self.assertEqual(xlsx.status_code, status.HTTP_200_OK)
+
+    def test_forgot_and_reset_password_via_otp(self):
+        from django.test import override_settings
+        from apps.accounts.models import PasswordResetToken
+
+        with override_settings(DEBUG=True):
+            res = self.client.post('/api/v1/auth/forgot-password/', {'email': 'employee@peoply.local'}, format='json')
+            self.assertEqual(res.status_code, status.HTTP_200_OK)
+            otp = res.data.get('dev_otp')
+            self.assertEqual(len(otp), 6)
+
+        token_obj = PasswordResetToken.objects.filter(user__email='employee@peoply.local', otp_code=otp).first()
+        self.assertIsNotNone(token_obj)
+
+        reset_res = self.client.post(
+            '/api/v1/auth/reset-password/',
+            {'email': 'employee@peoply.local', 'otp': otp, 'new_password': 'NewPass@123'},
+            format='json',
+        )
+        self.assertEqual(reset_res.status_code, status.HTTP_200_OK)
+
+        login_res = self.client.post('/api/v1/auth/login/', {'email': 'employee@peoply.local', 'password': 'NewPass@123'}, format='json')
+        self.assertEqual(login_res.status_code, status.HTTP_200_OK)

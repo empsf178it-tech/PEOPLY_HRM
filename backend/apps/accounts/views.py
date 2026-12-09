@@ -1,4 +1,6 @@
 from datetime import timedelta
+import logging
+import secrets
 from django.core.mail import send_mail
 from django.conf import settings
 from django.utils import timezone
@@ -110,26 +112,38 @@ class ForgotPasswordView(APIView):
         serializer = ForgotPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data['email'].strip().lower()
-        user = User.objects.filter(email=email, is_active=True).first()
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
         reset_token_str = None
+        otp_code = None
         if user:
+            otp_code = f'{secrets.randbelow(1000000):06d}'
             token_obj = PasswordResetToken.objects.create(
                 user=user,
-                expires_at=timezone.now() + timedelta(hours=1),
+                otp_code=otp_code,
+                expires_at=timezone.now() + timedelta(minutes=15),
             )
             reset_token_str = str(token_obj.token)
-            send_mail(
-                subject='PEOPLY Password Reset',
-                message=f'Use this reset token within 1 hour: {reset_token_str}',
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                fail_silently=True,
-            )
+            try:
+                send_mail(
+                    subject='PEOPLY Password Reset OTP',
+                    message=(
+                        f'Hi {user.full_name},\n\n'
+                        f'Your 6-digit password reset OTP is: {otp_code}\n'
+                        f'This OTP expires in 15 minutes.\n\n'
+                        f'If you did not request this, please ignore this email.'
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[user.email],
+                    fail_silently=False,
+                )
+            except Exception:
+                logging.getLogger(__name__).exception('Failed to send password reset OTP to %s', user.email)
         payload = {
             'success': True,
-            'message': 'If an active account exists with that email, a reset token has been sent.',
+            'message': 'If an active account exists with that email, a 6-digit OTP has been sent.',
         }
-        if settings.DEBUG and reset_token_str:
+        if settings.DEBUG and otp_code:
+            payload['dev_otp'] = otp_code
             payload['dev_reset_token'] = reset_token_str
         return Response(payload)
 
@@ -140,14 +154,20 @@ class ResetPasswordView(APIView):
     def post(self, request):
         serializer = ResetPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        token_obj = PasswordResetToken.objects.filter(
-            token=serializer.validated_data['token'],
+        qs = PasswordResetToken.objects.filter(
             is_used=False,
             expires_at__gt=timezone.now(),
-        ).select_related('user').first()
+        ).select_related('user')
+        if serializer.validated_data.get('token'):
+            token_obj = qs.filter(token=serializer.validated_data['token']).first()
+        else:
+            email = serializer.validated_data['email'].strip().lower()
+            otp = serializer.validated_data['otp'].strip()
+            token_obj = qs.filter(user__email__iexact=email, otp_code=otp).order_by('-created_at').first()
+
         if not token_obj:
             return Response(
-                {'success': False, 'message': 'Invalid or expired reset token.'},
+                {'success': False, 'message': 'Invalid or expired OTP / reset token.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         user = token_obj.user
@@ -155,7 +175,7 @@ class ResetPasswordView(APIView):
         user.save(update_fields=['password', 'updated_at'])
         token_obj.is_used = True
         token_obj.save(update_fields=['is_used', 'updated_at'])
-        log_audit(user, 'PASSWORD_RESET', 'accounts', 'Password reset via token.', request=request)
+        log_audit(user, 'PASSWORD_RESET', 'accounts', 'Password reset via OTP.', request=request)
         return Response({'success': True, 'message': 'Password has been reset successfully.'})
 
 

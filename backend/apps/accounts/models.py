@@ -117,10 +117,11 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
 
 
 class PasswordResetToken(TimeStampedModel):
-    """One-time token for password reset flow."""
+    """One-time token / 6-digit OTP for password reset flow."""
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reset_tokens')
     token = models.UUIDField(default=uuid.uuid4, unique=True, db_index=True)
+    otp_code = models.CharField(max_length=6, blank=True, db_index=True)
     expires_at = models.DateTimeField()
     is_used = models.BooleanField(default=False)
 
