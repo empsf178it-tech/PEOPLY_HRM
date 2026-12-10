@@ -55,9 +55,9 @@ def build_premium_email_html(
     cta_html = ''
     if cta_label and cta_url:
         cta_html = (
-            f'<div style="margin:24px 0 8px;">'
+            f'<div style="margin:24px 0 8px;text-align:center;">'
             f'<a href="{esc(cta_url)}" style="display:inline-block;background:#FF6B00;color:#FFFFFF;'
-            f'text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:8px;">'
+            f'text-decoration:none;font-weight:600;font-size:14px;padding:11px 26px;border-radius:8px;">'
             f'{esc(cta_label)}</a></div>'
         )
 
@@ -67,10 +67,10 @@ def build_premium_email_html(
         '<tr><td align="center">'
         '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
         'style="max-width:560px;background:#FFFFFF;border:1px solid #FED7AA;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(28,25,23,0.06);">'
-        '<tr><td style="background:linear-gradient(135deg,#FF6B00,#EA580C);padding:20px 26px;">'
-        '<table role="presentation" cellspacing="0" cellpadding="0"><tr>'
+        '<tr><td align="center" style="background:linear-gradient(135deg,#FF6B00,#EA580C);padding:20px 26px;text-align:center;">'
+        '<table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 auto;"><tr>'
         f'<td style="padding-right:12px;vertical-align:middle;"><img src="{esc(LOGO_URL)}" width="40" height="40" alt="PEOPLY" style="display:block;border-radius:10px;background:#FFFFFF;"></td>'
-        '<td style="vertical-align:middle;">'
+        '<td style="vertical-align:middle;text-align:left;">'
         '<div style="font-size:18px;font-weight:800;letter-spacing:1px;color:#FFFFFF;line-height:1.15;">PEOPLY</div>'
         '<div style="font-size:11px;color:#FFEDD5;letter-spacing:0.5px;margin-top:2px;">People. Work. Growth.</div>'
         '</td></tr></table>'
