@@ -1,5 +1,8 @@
 const PeoplyAPI = (() => {
-  const DEFAULT_BASE = 'http://127.0.0.1:8000/api/v1';
+  const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname) || window.location.protocol === 'file:';
+  const DEFAULT_BASE = isLocal
+    ? 'http://127.0.0.1:8000/api/v1'
+    : 'https://peoply-hrm-api.onrender.com/api/v1';
 
   function getBaseUrl() {
     return localStorage.getItem('peoply_api_base') || DEFAULT_BASE;
