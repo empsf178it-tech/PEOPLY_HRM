@@ -39,15 +39,28 @@
             <form class="peoply-panel" id="empEditForm">
               <div class="row g-3">
                 <div class="col-md-6"><label class="form-label">Full Name</label><input class="form-control" name="full_name" id="fFullName"></div>
+                <div class="col-md-6"><label class="form-label">Work Email</label><input type="email" class="form-control" name="email" id="fEmail"></div>
                 <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone" id="fPhone"></div>
                 <div class="col-md-6"><label class="form-label">Date of Birth</label><input type="date" class="form-control" name="date_of_birth" id="fDob"></div>
+                <div class="col-md-4"><label class="form-label">Department</label><select class="form-select" name="department" id="fDept"></select></div>
+                <div class="col-md-4"><label class="form-label">Designation</label><select class="form-select" name="designation" id="fDesig"></select></div>
+                <div class="col-md-4"><label class="form-label">Reporting Manager</label><select class="form-select" name="reporting_manager" id="fMgr"><option value="">None</option></select></div>
+                <div class="col-md-6">
+                  <label class="form-label">Employment Type</label>
+                  <select class="form-select" name="employment_type" id="fEmpType">
+                    <option value="FULL_TIME">Full Time</option>
+                    <option value="PART_TIME">Part Time</option>
+                    <option value="CONTRACT">Contract</option>
+                    <option value="INTERN">Intern</option>
+                  </select>
+                </div>
                 <div class="col-md-6"><label class="form-label">Profile Photo</label><input type="file" class="form-control" id="fPhoto" accept="image/*"></div>
                 <div class="col-12"><label class="form-label">Address</label><textarea class="form-control" name="address" id="fAddress" rows="2"></textarea></div>
                 <div class="col-md-4"><label class="form-label">Emergency Contact</label><input class="form-control" name="emergency_contact_name" id="fEmName"></div>
                 <div class="col-md-4"><label class="form-label">Relation</label><input class="form-control" name="emergency_contact_relation" id="fEmRel"></div>
                 <div class="col-md-4"><label class="form-label">Emergency Phone</label><input class="form-control" name="emergency_contact_phone" id="fEmPhone"></div>
               </div>
-              <button type="submit" class="btn-peoply mt-3">Save Personal Details</button>
+              <button type="submit" class="btn-peoply mt-3">Save Employee Details</button>
             </form>
           </div>
           <div class="tab-pane fade" id="tabBank">
@@ -83,7 +96,19 @@
 
     async function loadProfile() {
       if (!empId) return;
-      const e = await PeoplyAPI.get(`/employees/${empId}/`);
+      const [e, depts, desigs, emps] = await Promise.all([
+        PeoplyAPI.get(`/employees/${empId}/`),
+        PeoplyAPI.get('/departments/list/'),
+        PeoplyAPI.get('/departments/designations/'),
+        PeoplyAPI.get('/employees/'),
+      ]);
+
+      document.getElementById('fDept').innerHTML = '<option value="">Select</option>' +
+        PeoplyUI.unwrapList(depts).map((d) => `<option value="${d.id}">${PeoplyUI.escapeHtml(d.name)}</option>`).join('');
+      document.getElementById('fDesig').innerHTML = '<option value="">Select</option>' +
+        PeoplyUI.unwrapList(desigs).map((d) => `<option value="${d.id}">${PeoplyUI.escapeHtml(d.title)}</option>`).join('');
+      document.getElementById('fMgr').innerHTML = '<option value="">None</option>' +
+        PeoplyUI.unwrapList(emps).filter((m) => String(m.id) !== String(empId)).map((m) => `<option value="${m.id}">${PeoplyUI.escapeHtml(m.full_name)}</option>`).join('');
       document.getElementById('pageTitle').textContent = e.full_name;
       document.getElementById('profileHeaderCard').innerHTML = `
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -108,8 +133,13 @@
         </div>
       `;
       document.getElementById('fFullName').value = e.full_name || '';
+      document.getElementById('fEmail').value = e.email || '';
       document.getElementById('fPhone').value = e.phone || '';
       document.getElementById('fDob').value = e.date_of_birth || '';
+      document.getElementById('fDept').value = e.department || '';
+      document.getElementById('fDesig').value = e.designation || '';
+      document.getElementById('fMgr').value = e.reporting_manager || '';
+      document.getElementById('fEmpType').value = e.employment_type || 'FULL_TIME';
       document.getElementById('fAddress').value = e.address || '';
       document.getElementById('fEmName').value = e.emergency_contact_name || '';
       document.getElementById('fEmRel').value = e.emergency_contact_relation || '';
@@ -132,6 +162,9 @@
       const photo = document.getElementById('fPhoto').files[0];
       if (photo) fd.append('profile_photo', photo);
       if (!fd.get('date_of_birth')) fd.delete('date_of_birth');
+      if (!fd.get('department')) fd.delete('department');
+      if (!fd.get('designation')) fd.delete('designation');
+      if (!fd.get('reporting_manager')) fd.set('reporting_manager', '');
       try {
         await PeoplyAPI.patch(`/employees/${empId}/`, fd);
         PeoplyUI.toast('Profile updated.', 'success');

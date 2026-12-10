@@ -176,7 +176,7 @@
             <td>${PeoplyUI.statusBadge(e.employment_status)}</td>
             <td>
               <div class="d-flex align-items-center gap-2 emp-actions">
-                <a href="employee-profile.html?id=${e.id}" class="btn btn-sm btn-outline-secondary text-nowrap">View</a>
+                <a href="employee-profile.html?id=${e.id}" class="btn btn-sm btn-outline-secondary text-nowrap">View / Edit</a>
                 ${e.employment_status !== 'OFFBOARDED' ? `<button class="btn btn-sm btn-outline-danger text-nowrap" onclick="offboardEmp(${e.id})">Offboard</button>` : ''}
               </div>
             </td>
