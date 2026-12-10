@@ -1,4 +1,5 @@
 import logging
+import threading
 from django.conf import settings
 from django.core.mail import send_mail
 
@@ -19,16 +20,23 @@ def _safe_send(subject, message, recipient_list):
     recipients = [email for email in dict.fromkeys(recipient_list) if email]
     if not recipients:
         return
-    try:
-        send_mail(
-            subject=subject,
-            message=message,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=recipients,
-            fail_silently=False,
-        )
-    except Exception:
-        logger.exception('Failed to send leave notification email (%s) to %s', subject, recipients)
+
+    def _deliver():
+        try:
+            send_mail(
+                subject=subject,
+                message=message,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=recipients,
+                fail_silently=False,
+            )
+        except Exception:
+            logger.exception('Failed to send leave notification email (%s) to %s', subject, recipients)
+
+    if 'locmem' in settings.EMAIL_BACKEND:
+        _deliver()
+    else:
+        threading.Thread(target=_deliver, daemon=True).start()
 
 
 def send_leave_applied_email(leave_req):

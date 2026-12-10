@@ -112,7 +112,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-peoply-outline" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn-peoply">Create Employee</button>
+          <button type="submit" id="createEmpBtn" class="btn-peoply">Create Employee</button>
         </div>
       </form>
     </div>
@@ -195,11 +195,14 @@
 
     document.getElementById('addEmpForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btn = document.getElementById('createEmpBtn');
       const fd = new FormData(e.target);
       const payload = Object.fromEntries(fd.entries());
       if (!payload.reporting_manager) delete payload.reporting_manager;
       if (!payload.designation) delete payload.designation;
       if (!payload.department) delete payload.department;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Creating...';
       try {
         await PeoplyAPI.post('/employees/', payload);
         bootstrap.Modal.getInstance(document.getElementById('addEmpModal')).hide();
@@ -207,6 +210,10 @@
         PeoplyUI.toast('Employee added successfully.', 'success');
         loadEmployees();
       } catch (err) { PeoplyUI.toast(err.message, 'error'); }
+      finally {
+        btn.disabled = false;
+        btn.textContent = 'Create Employee';
+      }
     });
 
     document.getElementById('empSearch').addEventListener('keyup', (e) => { if (e.key === 'Enter') loadEmployees(); });
