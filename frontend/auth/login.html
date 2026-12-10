@@ -353,6 +353,11 @@
 
     window.addEventListener('pageshow', resetLoginButton);
 
+    // Pre-warm Render backend as soon as login page opens so Sign In is faster
+    if (PeoplyAPI.getBaseUrl().startsWith('https://')) {
+      fetch(`${PeoplyAPI.getBaseUrl()}/auth/login/`, { method: 'OPTIONS' }).catch(() => {});
+    }
+
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('loginError');
