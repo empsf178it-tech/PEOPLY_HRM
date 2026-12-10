@@ -157,31 +157,34 @@
       if (dept) params.set('department', dept);
       if (st) params.set('employment_status', st);
 
-      const res = await PeoplyAPI.get(`/employees/?${params.toString()}`);
-      const rows = PeoplyUI.unwrapList(res);
-      document.getElementById('empTableBody').innerHTML = rows.length
-        ? rows.map((e) => `
-          <tr>
-            <td class="num-metric fw-semibold">${PeoplyUI.escapeHtml(e.employee_id)}</td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <div class="avatar-circle">${e.profile_photo ? `<img src="${e.profile_photo}">` : PeoplyUI.initials(e.full_name)}</div>
-                <div><div class="fw-semibold">${PeoplyUI.escapeHtml(e.full_name)}</div><small class="text-muted">${PeoplyUI.escapeHtml(e.email)}</small></div>
-              </div>
-            </td>
-            <td>${PeoplyUI.escapeHtml(e.department_name || '—')}</td>
-            <td>${PeoplyUI.escapeHtml(e.designation_title || '—')}</td>
-            <td>${PeoplyUI.escapeHtml(e.manager_name || '—')}</td>
-            <td>${PeoplyUI.formatDate(e.joining_date)}</td>
-            <td>${PeoplyUI.statusBadge(e.employment_status)}</td>
-            <td>
-              <div class="d-flex align-items-center gap-2 emp-actions">
-                <a href="employee-profile.html?id=${e.id}" class="btn btn-sm btn-outline-secondary text-nowrap">View / Edit</a>
-                ${e.employment_status !== 'OFFBOARDED' ? `<button class="btn btn-sm btn-outline-danger text-nowrap" onclick="offboardEmp(${e.id})">Offboard</button>` : ''}
-              </div>
-            </td>
-          </tr>`).join('')
-        : '<tr><td colspan="8" class="text-center text-muted py-4">No employees match your filters.</td></tr>';
+      const renderRows = (res) => {
+        const rows = PeoplyUI.unwrapList(res);
+        document.getElementById('empTableBody').innerHTML = rows.length
+          ? rows.map((e) => `
+            <tr>
+              <td class="num-metric fw-semibold">${PeoplyUI.escapeHtml(e.employee_id)}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar-circle">${e.profile_photo ? `<img src="${e.profile_photo}">` : PeoplyUI.initials(e.full_name)}</div>
+                  <div><div class="fw-semibold">${PeoplyUI.escapeHtml(e.full_name)}</div><small class="text-muted">${PeoplyUI.escapeHtml(e.email)}</small></div>
+                </div>
+              </td>
+              <td>${PeoplyUI.escapeHtml(e.department_name || '—')}</td>
+              <td>${PeoplyUI.escapeHtml(e.designation_title || '—')}</td>
+              <td>${PeoplyUI.escapeHtml(e.manager_name || '—')}</td>
+              <td>${PeoplyUI.formatDate(e.joining_date)}</td>
+              <td>${PeoplyUI.statusBadge(e.employment_status)}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2 emp-actions">
+                  <a href="employee-profile.html?id=${e.id}" class="btn btn-sm btn-outline-secondary text-nowrap">View / Edit</a>
+                  ${e.employment_status !== 'OFFBOARDED' ? `<button class="btn btn-sm btn-outline-danger text-nowrap" onclick="offboardEmp(${e.id})">Offboard</button>` : ''}
+                </div>
+              </td>
+            </tr>`).join('')
+          : '<tr><td colspan="8" class="text-center text-muted py-4">No employees match your filters.</td></tr>';
+      };
+
+      await PeoplyAPI.getWithCache(`/employees/?${params.toString()}`, renderRows);
     }
 
     async function offboardEmp(id) {
