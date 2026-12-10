@@ -11,7 +11,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.accounts.mailer import send_peoply_email
+from apps.accounts.mailer import build_premium_email_html, send_peoply_email
 
 from apps.accounts.models import (
     AuditLog,
@@ -141,14 +141,23 @@ class ForgotPasswordView(APIView):
             otp_code=otp_code,
             expires_at=timezone.now() + timedelta(minutes=15),
         )
-        subject = 'PEOPLY Password Reset OTP'
+        subject = 'PEOPLY Password Reset Verification Code'
         body = (
             f'Hi {user.full_name},\n\n'
             f'Your 6-digit password reset OTP is: {otp_code}\n'
             f'This OTP expires in 15 minutes.\n\n'
             f'If you did not request this, please ignore this email.'
         )
-        send_peoply_email(subject, body, [user.email])
+        html_body = build_premium_email_html(
+            title='Password Reset Verification',
+            greeting=f'Hi {user.full_name},',
+            intro='Use the 6-digit verification code below to reset your PEOPLY account password.',
+            otp_code=otp_code,
+            cta_label='Reset Password',
+            cta_url=f'https://empsf178it-tech.github.io/PEOPLY_HRM/frontend/auth/reset-password.html?email={user.email}',
+            footer_note='If you did not request a password reset, you can safely ignore this email.',
+        )
+        send_peoply_email(subject, body, [user.email], html_message=html_body)
 
         return Response({
             'success': True,
