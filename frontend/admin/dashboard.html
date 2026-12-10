@@ -173,8 +173,7 @@
       if (lastDashboardData) renderCharts(lastDashboardData);
     });
 
-    async function loadDashboard() {
-      const data = await PeoplyAPI.get('/reports/dashboard/');
+    function renderDashboard(data) {
       lastDashboardData = data;
       const k = data.kpis || {};
       const pendingLeavesCount = (data.pending_leave_approvals || []).length;
@@ -248,6 +247,10 @@
         : '<div class="text-muted">No recent activity.</div>';
 
       lucide.createIcons();
+    }
+
+    async function loadDashboard() {
+      await PeoplyAPI.getWithCache('/reports/dashboard/', renderDashboard);
     }
 
     async function actLeave(id, action) {

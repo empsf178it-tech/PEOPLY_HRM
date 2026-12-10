@@ -24,6 +24,12 @@ const PeoplyAPI = (() => {
     localStorage.removeItem('peoply_access');
     localStorage.removeItem('peoply_refresh');
     localStorage.removeItem('peoply_user');
+    localStorage.removeItem('peoply_user_ts');
+    try {
+      Object.keys(sessionStorage).forEach((k) => {
+        if (k.startsWith('peoply_cache_')) sessionStorage.removeItem(k);
+      });
+    } catch {}
   }
 
   async function refreshAccessToken() {
@@ -105,6 +111,24 @@ const PeoplyAPI = (() => {
     setTokens,
     clearAuth,
     get: (ep) => request(ep, { method: 'GET' }),
+    async getWithCache(ep, onData) {
+      const key = `peoply_cache_${ep}`;
+      let rendered = false;
+      try {
+        const cached = sessionStorage.getItem(key);
+        if (cached) {
+          onData(JSON.parse(cached));
+          rendered = true;
+        }
+      } catch {}
+      const fresh = await request(ep, { method: 'GET' });
+      try { sessionStorage.setItem(key, JSON.stringify(fresh)); } catch {}
+      if (!rendered || JSON.stringify(fresh) !== sessionStorage.getItem(key + '_prev')) {
+        onData(fresh);
+      }
+      try { sessionStorage.setItem(key + '_prev', JSON.stringify(fresh)); } catch {}
+      return fresh;
+    },
     post: (ep, body, opts = {}) =>
       request(ep, { method: 'POST', body: body instanceof FormData ? body : JSON.stringify(body), ...opts }),
     patch: (ep, body, opts = {}) =>
