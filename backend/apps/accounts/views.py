@@ -1,8 +1,5 @@
 from datetime import timedelta
-import logging
 import secrets
-import threading
-from django.core.mail import send_mail
 from django.conf import settings
 from django.utils import timezone
 from rest_framework import generics, status, viewsets
@@ -11,6 +8,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+
+from apps.accounts.mailer import send_peoply_email
 
 from apps.accounts.models import (
     AuditLog,
@@ -134,23 +133,7 @@ class ForgotPasswordView(APIView):
             f'This OTP expires in 15 minutes.\n\n'
             f'If you did not request this, please ignore this email.'
         )
-
-        def _dispatch_otp_mail():
-            try:
-                send_mail(
-                    subject=subject,
-                    message=body,
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[user.email],
-                    fail_silently=False,
-                )
-            except Exception:
-                logging.getLogger(__name__).exception('Failed to send password reset OTP to %s', user.email)
-
-        if 'locmem' in settings.EMAIL_BACKEND:
-            _dispatch_otp_mail()
-        else:
-            threading.Thread(target=_dispatch_otp_mail, daemon=True).start()
+        send_peoply_email(subject, body, [user.email])
 
         return Response({
             'success': True,

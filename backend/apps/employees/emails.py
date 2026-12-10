@@ -1,11 +1,5 @@
-import logging
-import threading
-from django.conf import settings
-from django.core.mail import send_mail
-
+from apps.accounts.mailer import send_peoply_email
 from apps.accounts.models import CompanySettings
-
-logger = logging.getLogger(__name__)
 
 
 def _get_company_context():
@@ -17,26 +11,7 @@ def _get_company_context():
 
 
 def _safe_send(subject, message, recipient_list):
-    recipients = [email for email in dict.fromkeys(recipient_list) if email]
-    if not recipients:
-        return
-
-    def _deliver():
-        try:
-            send_mail(
-                subject=subject,
-                message=message,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=recipients,
-                fail_silently=False,
-            )
-        except Exception:
-            logger.exception('Failed to send employee notification email (%s) to %s', subject, recipients)
-
-    if 'locmem' in settings.EMAIL_BACKEND:
-        _deliver()
-    else:
-        threading.Thread(target=_deliver, daemon=True).start()
+    send_peoply_email(subject, message, recipient_list)
 
 
 def send_employee_welcome_email(employee, initial_password=None):
