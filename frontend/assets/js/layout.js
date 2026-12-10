@@ -317,9 +317,8 @@ const PeoplyShell = (() => {
     return user;
   }
 
-  async function loadTopbarNotifications() {
-    try {
-      const data = await PeoplyAPI.get('/notifications/items/');
+  async function loadTopbarNotifications(force = false) {
+    const renderNotifs = (data) => {
       const items = PeoplyUI.unwrapList(data);
       const unread = items.filter((n) => !n.is_read).length;
       const badge = document.getElementById('topbarNotifCount');
@@ -341,9 +340,24 @@ const PeoplyShell = (() => {
       if (markBtn) {
         markBtn.onclick = async () => {
           await PeoplyAPI.post('/notifications/items/mark_all_read/', {});
-          loadTopbarNotifications();
+          try { sessionStorage.removeItem('peoply_notifs_cache'); } catch {}
+          loadTopbarNotifications(true);
         };
       }
+    };
+
+    try {
+      const hit = !force && JSON.parse(sessionStorage.getItem('peoply_notifs_cache') || 'null');
+      if (hit && Date.now() - hit.ts < 120000) {
+        renderNotifs(hit.data);
+        return;
+      }
+    } catch {}
+
+    try {
+      const data = await PeoplyAPI.get('/notifications/items/');
+      try { sessionStorage.setItem('peoply_notifs_cache', JSON.stringify({ ts: Date.now(), data })); } catch {}
+      renderNotifs(data);
     } catch {}
   }
 

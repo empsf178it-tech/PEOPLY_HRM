@@ -105,12 +105,37 @@ const PeoplyAPI = (() => {
     return data;
   }
 
+  const FAST_CACHE_PATHS = [
+    '/departments/list/',
+    '/departments/designations/',
+    '/departments/shifts/',
+    '/departments/holidays/',
+    '/leaves/types/',
+  ];
+
+  async function cachedGet(ep) {
+    const pathOnly = ep.split('?')[0];
+    if (FAST_CACHE_PATHS.includes(pathOnly) && ep === pathOnly) {
+      const key = `peoply_ref_${ep}`;
+      try {
+        const hit = JSON.parse(sessionStorage.getItem(key) || 'null');
+        if (hit && Date.now() - hit.ts < 120000) {
+          return hit.data;
+        }
+      } catch {}
+      const fresh = await request(ep, { method: 'GET' });
+      try { sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data: fresh })); } catch {}
+      return fresh;
+    }
+    return request(ep, { method: 'GET' });
+  }
+
   return {
     getBaseUrl,
     getTokens,
     setTokens,
     clearAuth,
-    get: (ep) => request(ep, { method: 'GET' }),
+    get: cachedGet,
     async getWithCache(ep, onData) {
       const key = `peoply_cache_${ep}`;
       let rendered = false;
