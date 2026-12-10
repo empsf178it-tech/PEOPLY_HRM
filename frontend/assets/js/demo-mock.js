@@ -170,6 +170,57 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     on_break: false,
   };
 
+  const DEMO_STORAGE_KEY = 'peoply_demo_state_v1';
+
+  function saveState() {
+    try {
+      localStorage.setItem(
+        DEMO_STORAGE_KEY,
+        JSON.stringify({
+          USERS, EMPLOYEES, DEPARTMENTS, DESIGNATIONS, SHIFTS,
+          LEAVE_TYPES, LEAVE_REQUESTS, HOLIDAYS, JOB_OPENINGS, CANDIDATES,
+          ATTENDANCE_LOGS, ATTENDANCE_CORRECTIONS, PAYROLL_RECORDS,
+          SALARY_STRUCTURES, PERFORMANCE_GOALS, PERFORMANCE_REVIEWS,
+          DOCUMENTS, NOTIFICATIONS, ANNOUNCEMENTS, SETTINGS, todayState,
+        })
+      );
+    } catch {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      const replaceArr = (target, src) => {
+        if (Array.isArray(src)) target.splice(0, target.length, ...src);
+      };
+      if (saved.USERS && typeof saved.USERS === 'object') Object.assign(USERS, saved.USERS);
+      replaceArr(EMPLOYEES, saved.EMPLOYEES);
+      replaceArr(DEPARTMENTS, saved.DEPARTMENTS);
+      replaceArr(DESIGNATIONS, saved.DESIGNATIONS);
+      replaceArr(SHIFTS, saved.SHIFTS);
+      replaceArr(LEAVE_TYPES, saved.LEAVE_TYPES);
+      replaceArr(LEAVE_REQUESTS, saved.LEAVE_REQUESTS);
+      replaceArr(HOLIDAYS, saved.HOLIDAYS);
+      replaceArr(JOB_OPENINGS, saved.JOB_OPENINGS);
+      replaceArr(CANDIDATES, saved.CANDIDATES);
+      replaceArr(ATTENDANCE_LOGS, saved.ATTENDANCE_LOGS);
+      replaceArr(ATTENDANCE_CORRECTIONS, saved.ATTENDANCE_CORRECTIONS);
+      replaceArr(PAYROLL_RECORDS, saved.PAYROLL_RECORDS);
+      replaceArr(SALARY_STRUCTURES, saved.SALARY_STRUCTURES);
+      replaceArr(PERFORMANCE_GOALS, saved.PERFORMANCE_GOALS);
+      replaceArr(PERFORMANCE_REVIEWS, saved.PERFORMANCE_REVIEWS);
+      replaceArr(DOCUMENTS, saved.DOCUMENTS);
+      replaceArr(NOTIFICATIONS, saved.NOTIFICATIONS);
+      replaceArr(ANNOUNCEMENTS, saved.ANNOUNCEMENTS);
+      if (saved.SETTINGS) Object.assign(SETTINGS, saved.SETTINGS);
+      if (saved.todayState) Object.assign(todayState, saved.todayState);
+    } catch {}
+  }
+
+  loadState();
+
   function buildSimplePdf(title, lines) {
     const clean = (s) => String(s ?? '').replace(/[^\x20-\x7E]/g, '-').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
     const ops = ['BT', '/F1 16 Tf', '50 760 Td', `(${clean(title)}) Tj`, '/F1 11 Tf', '0 -26 Td'];
@@ -279,6 +330,12 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
   }
 
   function handle(method, endpoint, body) {
+    const res = _handle(method, endpoint, body);
+    if (String(method || 'GET').toUpperCase() !== 'GET') saveState();
+    return res;
+  }
+
+  function _handle(method, endpoint, body) {
     const path = endpoint.split('?')[0];
     const params = parseQuery(endpoint);
     const u = currentUser();
