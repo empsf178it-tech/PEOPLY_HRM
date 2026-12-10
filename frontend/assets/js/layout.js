@@ -97,14 +97,20 @@ const PeoplyShell = (() => {
       try {
         user = await PeoplyAPI.get('/auth/me/');
         localStorage.setItem('peoply_user', JSON.stringify(user));
+        localStorage.setItem('peoply_user_ts', String(Date.now()));
       } catch {
         return null;
       }
     } else {
-      // Refresh user profile silently in background without blocking page render
-      PeoplyAPI.get('/auth/me/')
-        .then((fresh) => localStorage.setItem('peoply_user', JSON.stringify(fresh)))
-        .catch(() => {});
+      const lastSync = Number(localStorage.getItem('peoply_user_ts') || 0);
+      if (Date.now() - lastSync > 300000) {
+        PeoplyAPI.get('/auth/me/')
+          .then((fresh) => {
+            localStorage.setItem('peoply_user', JSON.stringify(fresh));
+            localStorage.setItem('peoply_user_ts', String(Date.now()));
+          })
+          .catch(() => {});
+      }
     }
 
     const role = user.role_name || 'EMPLOYEE';

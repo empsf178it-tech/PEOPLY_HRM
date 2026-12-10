@@ -78,7 +78,7 @@ DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 DB_ENGINE = os.getenv('DB_ENGINE', 'mysql').lower()
 if DATABASE_URL:
     DATABASES = {
-        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=60, ssl_require=True)
+        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=300, ssl_require=True)
     }
 elif DB_ENGINE == 'sqlite':
     DATABASES = {
