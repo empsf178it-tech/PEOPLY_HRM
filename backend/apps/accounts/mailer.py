@@ -10,6 +10,7 @@ from django.core.mail import send_mail
 logger = logging.getLogger(__name__)
 
 PORTAL_URL = os.getenv('PEOPLY_PORTAL_URL', 'https://empsf178it-tech.github.io/PEOPLY_HRM/')
+LOGO_URL = os.getenv('PEOPLY_LOGO_URL', 'https://empsf178it-tech.github.io/PEOPLY_HRM/frontend/assets/images/peoply-logo.png')
 
 
 def build_premium_email_html(
@@ -67,8 +68,12 @@ def build_premium_email_html(
         '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
         'style="max-width:560px;background:#FFFFFF;border:1px solid #FED7AA;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(28,25,23,0.06);">'
         '<tr><td style="background:linear-gradient(135deg,#FF6B00,#EA580C);padding:20px 26px;">'
-        '<div style="font-size:18px;font-weight:800;letter-spacing:1px;color:#FFFFFF;">PEOPLY</div>'
+        '<table role="presentation" cellspacing="0" cellpadding="0"><tr>'
+        f'<td style="padding-right:12px;vertical-align:middle;"><img src="{esc(LOGO_URL)}" width="40" height="40" alt="PEOPLY" style="display:block;border-radius:10px;background:#FFFFFF;"></td>'
+        '<td style="vertical-align:middle;">'
+        '<div style="font-size:18px;font-weight:800;letter-spacing:1px;color:#FFFFFF;line-height:1.15;">PEOPLY</div>'
         '<div style="font-size:11px;color:#FFEDD5;letter-spacing:0.5px;margin-top:2px;">People. Work. Growth.</div>'
+        '</td></tr></table>'
         '</td></tr>'
         '<tr><td style="padding:26px;">'
         f'<h2 style="margin:0 0 12px;font-size:19px;color:#1C1917;">{esc(title)}</h2>'
