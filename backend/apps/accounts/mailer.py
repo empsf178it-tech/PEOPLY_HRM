@@ -49,41 +49,55 @@ def _send_via_brevo(api_key, subject, message, recipients):
             raise RuntimeError(f'Brevo API returned HTTP {resp.status}')
 
 
+def _deliver_one(subject, message, recipients, webhook_url, brevo_key):
+    try:
+        if 'locmem' in settings.EMAIL_BACKEND:
+            send_mail(
+                subject=subject,
+                message=message,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=recipients,
+                fail_silently=False,
+            )
+        elif webhook_url:
+            _send_via_webhook(webhook_url, subject, message, recipients)
+        elif brevo_key:
+            _send_via_brevo(brevo_key, subject, message, recipients)
+        else:
+            send_mail(
+                subject=subject,
+                message=message,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=recipients,
+                fail_silently=False,
+            )
+    except Exception:
+        logger.exception('Failed to send email (%s) to %s', subject, recipients)
+
+
 def send_peoply_email(subject, message, recipient_list, async_send=True):
     """Send email via Google Apps Script webhook, Brevo HTTPS API, or Django SMTP."""
-    recipients = [email for email in dict.fromkeys(recipient_list) if email]
-    if not recipients:
+    send_peoply_email_batch([(subject, message, recipient_list)], async_send=async_send)
+
+
+def send_peoply_email_batch(items, async_send=True):
+    """Send one or more (subject, message, recipient_list) emails sequentially."""
+    prepared = []
+    for subject, message, recipient_list in items:
+        recipients = [email for email in dict.fromkeys(recipient_list) if email]
+        if recipients:
+            prepared.append((subject, message, recipients))
+    if not prepared:
         return
 
     webhook_url = os.getenv('EMAIL_WEBHOOK_URL', '').strip()
     brevo_key = os.getenv('BREVO_API_KEY', '').strip()
 
-    def _deliver():
-        try:
-            if 'locmem' in settings.EMAIL_BACKEND:
-                send_mail(
-                    subject=subject,
-                    message=message,
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=recipients,
-                    fail_silently=False,
-                )
-            elif webhook_url:
-                _send_via_webhook(webhook_url, subject, message, recipients)
-            elif brevo_key:
-                _send_via_brevo(brevo_key, subject, message, recipients)
-            else:
-                send_mail(
-                    subject=subject,
-                    message=message,
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=recipients,
-                    fail_silently=False,
-                )
-        except Exception:
-            logger.exception('Failed to send email (%s) to %s', subject, recipients)
+    def _deliver_all():
+        for subject, message, recipients in prepared:
+            _deliver_one(subject, message, recipients, webhook_url, brevo_key)
 
     if not async_send or 'locmem' in settings.EMAIL_BACKEND:
-        _deliver()
+        _deliver_all()
     else:
-        threading.Thread(target=_deliver, daemon=True).start()
+        threading.Thread(target=_deliver_all, daemon=True).start()
