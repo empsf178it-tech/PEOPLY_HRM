@@ -1,6 +1,6 @@
 from datetime import timedelta
 from io import BytesIO
-from django.db.models import Avg, Count, Sum
+from django.db.models import Avg, Count, Q, Sum
 from django.http import HttpResponse
 from django.utils import timezone
 from openpyxl import Workbook
@@ -54,13 +54,25 @@ class DashboardStatsView(APIView):
                 .order_by('-count')
             )
 
-            # 7-day attendance overview
-            att_trend = []
-            for i in range(6, -1, -1):
-                d = today - timedelta(days=i)
-                p = Attendance.objects.filter(date=d, status__in=['PRESENT', 'HALF_DAY']).count()
-                l = Attendance.objects.filter(date=d, status='LATE').count()
-                att_trend.append({'date': d.strftime('%d %b'), 'present': p, 'late': l})
+            # 7-day attendance overview (single grouped query)
+            start_7d = today - timedelta(days=6)
+            att_rows = (
+                Attendance.objects.filter(date__gte=start_7d, date__lte=today)
+                .values('date')
+                .annotate(
+                    present=Count('id', filter=Q(status__in=['PRESENT', 'HALF_DAY'])),
+                    late=Count('id', filter=Q(status='LATE')),
+                )
+            )
+            att_map = {r['date']: r for r in att_rows}
+            att_trend = [
+                {
+                    'date': (today - timedelta(days=i)).strftime('%d %b'),
+                    'present': att_map.get(today - timedelta(days=i), {}).get('present', 0),
+                    'late': att_map.get(today - timedelta(days=i), {}).get('late', 0),
+                }
+                for i in range(6, -1, -1)
+            ]
 
             emp_types = list(
                 active_emps.values('employment_type').annotate(count=Count('id'))
