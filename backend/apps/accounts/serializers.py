@@ -1,6 +1,20 @@
+import re
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
+
+
+def validate_strong_password(value):
+    if len(value) < 8:
+        raise serializers.ValidationError('Password must be at least 8 characters long.')
+    if not re.search(r'[A-Z]', value):
+        raise serializers.ValidationError('Password must include at least one uppercase letter (A-Z).')
+    if not re.search(r'[a-z]', value):
+        raise serializers.ValidationError('Password must include at least one lowercase letter (a-z).')
+    if not re.search(r'[^A-Za-z0-9]', value):
+        raise serializers.ValidationError('Password must include at least one special character (e.g. !@#$%^&*).')
+    validate_password(value)
+    return value
 from rest_framework_simplejwt.tokens import RefreshToken
 from apps.accounts.models import (
     AuditLog,
@@ -105,8 +119,7 @@ class ChangePasswordSerializer(serializers.Serializer):
     new_password = serializers.CharField(write_only=True)
 
     def validate_new_password(self, value):
-        validate_password(value)
-        return value
+        return validate_strong_password(value)
 
 
 class ForgotPasswordSerializer(serializers.Serializer):
@@ -132,8 +145,7 @@ class ResetPasswordSerializer(serializers.Serializer):
         return attrs
 
     def validate_new_password(self, value):
-        validate_password(value)
-        return value
+        return validate_strong_password(value)
 
 
 class CompanySettingsSerializer(serializers.ModelSerializer):

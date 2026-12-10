@@ -1,9 +1,11 @@
 from datetime import timedelta
 import secrets
 from django.conf import settings
+from django.contrib.auth.hashers import check_password
 from django.utils import timezone
 from rest_framework import generics, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -14,6 +16,7 @@ from apps.accounts.mailer import send_peoply_email
 from apps.accounts.models import (
     AuditLog,
     CompanySettings,
+    PasswordHistory,
     PasswordResetToken,
     Permission,
     Role,
@@ -89,6 +92,19 @@ class MeView(APIView):
         return Response(UserSerializer(request.user, context={'request': request}).data)
 
 
+def _update_user_password(user, new_password):
+    """Prevent reusing current or any prior password, then save history and update."""
+    if user.check_password(new_password):
+        raise ValidationError('You cannot reuse your current or previous passwords.')
+    for hist in user.password_history.all():
+        if check_password(new_password, hist.password_hash):
+            raise ValidationError('You cannot reuse your current or previous passwords.')
+    if user.password:
+        PasswordHistory.objects.create(user=user, password_hash=user.password)
+    user.set_password(new_password)
+    user.save(update_fields=['password', 'updated_at'])
+
+
 class ChangePasswordView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -100,8 +116,7 @@ class ChangePasswordView(APIView):
                 {'success': False, 'message': 'Current password is incorrect.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        request.user.set_password(serializer.validated_data['new_password'])
-        request.user.save(update_fields=['password', 'updated_at'])
+        _update_user_password(request.user, serializer.validated_data['new_password'])
         log_audit(request.user, 'PASSWORD_CHANGE', 'accounts', 'User changed password.', request=request)
         return Response({'success': True, 'message': 'Password updated successfully.'})
 
@@ -186,8 +201,7 @@ class ResetPasswordView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         user = token_obj.user
-        user.set_password(serializer.validated_data['new_password'])
-        user.save(update_fields=['password', 'updated_at'])
+        _update_user_password(user, serializer.validated_data['new_password'])
         token_obj.is_used = True
         token_obj.save(update_fields=['is_used', 'updated_at'])
         log_audit(user, 'PASSWORD_RESET', 'accounts', 'Password reset via OTP.', request=request)

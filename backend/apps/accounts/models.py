@@ -129,6 +129,17 @@ class PasswordResetToken(TimeStampedModel):
         db_table = 'password_reset_tokens'
 
 
+class PasswordHistory(TimeStampedModel):
+    """Stores previous password hashes so users cannot reuse old passwords."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='password_history')
+    password_hash = models.CharField(max_length=255)
+
+    class Meta:
+        db_table = 'password_history'
+        ordering = ['-created_at']
+
+
 class CompanySettings(TimeStampedModel):
     """Singleton-style company & policy configuration."""
 

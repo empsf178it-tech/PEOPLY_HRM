@@ -159,10 +159,24 @@ class PeoplyEndToEndAPITests(APITestCase):
 
         reset_res = self.client.post(
             '/api/v1/auth/reset-password/',
-            {'email': 'employee@peoply.local', 'otp': otp, 'new_password': 'NewPass@123'},
+            {'email': 'employee@peoply.local', 'otp': otp, 'new_password': 'weak'},
             format='json',
         )
-        self.assertEqual(reset_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(reset_res.status_code, status.HTTP_400_BAD_REQUEST)
 
-        login_res = self.client.post('/api/v1/auth/login/', {'email': 'employee@peoply.local', 'password': 'NewPass@123'}, format='json')
+        reuse_res = self.client.post(
+            '/api/v1/auth/reset-password/',
+            {'email': 'employee@peoply.local', 'otp': otp, 'new_password': 'Peoply@123'},
+            format='json',
+        )
+        self.assertEqual(reuse_res.status_code, status.HTTP_400_BAD_REQUEST)
+
+        ok_res = self.client.post(
+            '/api/v1/auth/reset-password/',
+            {'email': 'employee@peoply.local', 'otp': otp, 'new_password': 'StrongPass#2026'},
+            format='json',
+        )
+        self.assertEqual(ok_res.status_code, status.HTTP_200_OK)
+
+        login_res = self.client.post('/api/v1/auth/login/', {'email': 'employee@peoply.local', 'password': 'StrongPass#2026'}, format='json')
         self.assertEqual(login_res.status_code, status.HTTP_200_OK)

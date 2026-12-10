@@ -157,6 +157,41 @@
   text-decoration: underline;
 }
 
+.password-input-wrap {
+  position: relative;
+}
+
+.password-input-wrap .form-control {
+  padding-right: 42px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.password-toggle-btn:hover {
+  color: var(--text-primary);
+  background: var(--forest-green-soft);
+}
+
+.password-toggle-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
 /* Tables */
 .peoply-table-wrap {
   width: 100%;
