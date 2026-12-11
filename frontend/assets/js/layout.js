@@ -316,6 +316,7 @@ const PeoplyShell = (() => {
     if (mainEl && !mainEl.querySelector('.peoply-footer')) {
       const footer = document.createElement('footer');
       footer.className = 'peoply-footer';
+      footer.style.cssText = 'margin-top:auto;padding:16px 24px 20px;text-align:center;font-size:12.5px;color:var(--text-muted);border-top:1px solid var(--border-color);width:100%;';
       footer.innerHTML = 'PEOPLY HRMS &bull; <span class="dev-credit-shine">Developed by Santhosh</span>';
       mainEl.appendChild(footer);
     }
