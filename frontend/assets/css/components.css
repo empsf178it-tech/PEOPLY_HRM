@@ -192,6 +192,33 @@
   height: 17px;
 }
 
+.peoply-footer {
+  margin-top: auto;
+  padding: 14px 24px 18px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-color);
+}
+
+.dev-credit-shine {
+  display: inline-block;
+  font-weight: 600;
+  cursor: default;
+  background: linear-gradient(110deg, var(--text-secondary) 35%, #FF6B00 47%, #FFD08A 50%, #FF6B00 53%, var(--text-secondary) 65%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 0.65s ease, filter 0.3s ease;
+}
+
+.dev-credit-shine:hover {
+  background-position: 0% 0;
+  filter: drop-shadow(0 0 6px rgba(255, 107, 0, 0.35));
+}
+
 /* Tables */
 .peoply-table-wrap {
   width: 100%;

@@ -312,6 +312,14 @@ const PeoplyShell = (() => {
       });
     }
 
+    const mainEl = document.querySelector('.peoply-main');
+    if (mainEl && !mainEl.querySelector('.peoply-footer')) {
+      const footer = document.createElement('footer');
+      footer.className = 'peoply-footer';
+      footer.innerHTML = 'PEOPLY HRMS &bull; <span class="dev-credit-shine">Developed by Santhosh</span>';
+      mainEl.appendChild(footer);
+    }
+
     loadTopbarNotifications();
     if (window.lucide) lucide.createIcons();
     return user;
