@@ -162,6 +162,23 @@
       transition: border-color var(--transition-fast), background var(--transition-fast);
     }
     .demo-chip:hover { border-color: var(--champagne-gold); }
+    .dev-credit-shine {
+      display: inline-block;
+      margin-top: 4px;
+      font-weight: 600;
+      cursor: default;
+      background: linear-gradient(110deg, var(--text-secondary) 35%, #FF6B00 47%, #FFD08A 50%, #FF6B00 53%, var(--text-secondary) 65%);
+      background-size: 250% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transition: background-position 0.65s ease, filter 0.3s ease;
+    }
+    .dev-credit-shine:hover {
+      background-position: 0% 0;
+      filter: drop-shadow(0 0 6px rgba(255, 107, 0, 0.35));
+    }
     .password-input-wrap {
       position: relative;
     }
@@ -314,7 +331,7 @@
 
         <div class="auth-footer-meta">
           Role-Based Access &bull; Automated Payroll &bull; Audit Trail
-          <div class="mt-1 fw-semibold" style="color:var(--text-secondary);">Developed by Santhosh</div>
+          <div><span class="dev-credit-shine">Developed by Santhosh</span></div>
         </div>
       </div>
     </main>
