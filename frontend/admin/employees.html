@@ -233,7 +233,10 @@
         activeNav: 'employees',
         allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'],
       });
-      if (user) { await loadMeta(); await loadEmployees(); }
+      if (user) {
+        loadEmployees();
+        loadMeta();
+      }
     })();
   </script>
 </body>
