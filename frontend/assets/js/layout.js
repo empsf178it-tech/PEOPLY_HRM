@@ -157,6 +157,9 @@ const PeoplyShell = (() => {
           </button>
         </div>
         <nav class="sidebar-nav">${navHtml}</nav>
+        <div class="sidebar-dev-credit" style="padding:12px 14px;border-top:1px solid rgba(255,255,255,0.08);text-align:center;font-size:11.5px;flex-shrink:0;">
+          <span class="dev-credit-shine" style="font-weight:700;">Developed by Santhosh</span>
+        </div>
       `;
     }
 
@@ -310,15 +313,6 @@ const PeoplyShell = (() => {
           searchInput.blur();
         }
       });
-    }
-
-    const mainEl = document.querySelector('.peoply-main');
-    if (mainEl && !mainEl.querySelector('.peoply-footer')) {
-      const footer = document.createElement('footer');
-      footer.className = 'peoply-footer';
-      footer.style.cssText = 'margin-top:auto;padding:16px 24px 20px;text-align:center;font-size:12.5px;color:var(--text-muted);border-top:1px solid var(--border-color);width:100%;';
-      footer.innerHTML = 'PEOPLY HRMS &bull; <span class="dev-credit-shine">Developed by Santhosh</span>';
-      mainEl.appendChild(footer);
     }
 
     loadTopbarNotifications();
