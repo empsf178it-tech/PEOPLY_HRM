@@ -25,6 +25,37 @@
       justify-content: center;
       border-right: 1px solid rgba(255, 247, 237, 0.14);
       position: relative;
+      overflow: hidden;
+    }
+    .auth-brand-pane::before,
+    .auth-brand-pane::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
+      pointer-events: none;
+      animation: authOrbFloat 9s ease-in-out infinite alternate;
+    }
+    .auth-brand-pane::before {
+      width: 340px;
+      height: 340px;
+      top: -90px;
+      right: -80px;
+    }
+    .auth-brand-pane::after {
+      width: 260px;
+      height: 260px;
+      bottom: -70px;
+      left: -60px;
+      animation-delay: -4.5s;
+    }
+    @keyframes authOrbFloat {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+      100% { transform: translate(-18px, 22px) scale(1.08); opacity: 1; }
+    }
+    @keyframes authLogoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
     }
     [data-theme="dark"] .auth-brand-pane {
       background: linear-gradient(145deg, #9A3412 0%, #7C2D12 55%, #431407 100%);
@@ -39,6 +70,11 @@
       background: rgba(255, 255, 255, 0.96);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
       flex-shrink: 0;
+      animation: authLogoFloat 4s ease-in-out infinite;
+    }
+    .auth-brand-pane > * {
+      position: relative;
+      z-index: 1;
     }
     .auth-feature-pills {
       display: flex;
@@ -54,6 +90,11 @@
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.32);
       color: #FFFFFF;
+      transition: transform var(--transition-fast), background var(--transition-fast);
+    }
+    .auth-feature-pill:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.25);
     }
     .auth-brand-footer {
       position: absolute;
@@ -150,6 +191,7 @@
       border-radius: 14px;
       padding: 34px 32px;
       box-shadow: var(--shadow-md);
+      animation: fadeSlideUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .demo-chip {
       font-size: 11.5px;
@@ -159,9 +201,12 @@
       background: var(--bg-surface-alt);
       color: var(--text-primary);
       cursor: pointer;
-      transition: border-color var(--transition-fast), background var(--transition-fast);
+      transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
     }
-    .demo-chip:hover { border-color: var(--champagne-gold); }
+    .demo-chip:hover {
+      border-color: var(--champagne-gold);
+      transform: translateY(-1px);
+    }
     .dev-credit-shine {
       display: inline-block;
       margin-top: 4px;
