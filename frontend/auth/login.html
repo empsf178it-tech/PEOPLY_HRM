@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In — PEOPLY HRMS</title>
   <link rel="icon" type="image/svg+xml" href="../assets/images/peoply-mark.svg">
-  
+
   <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/components.css">
@@ -16,6 +17,7 @@
       display: grid;
       grid-template-columns: 1.05fr 1fr;
     }
+
     .auth-brand-pane {
       background: linear-gradient(145deg, #FF6B00 0%, #EA580C 52%, #C2410C 100%);
       color: #FFFFFF;
@@ -57,9 +59,11 @@
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-4px); }
     }
+
     [data-theme="dark"] .auth-brand-pane {
       background: linear-gradient(145deg, #9A3412 0%, #7C2D12 55%, #431407 100%);
     }
+
     .auth-brand-logo-wrap {
       display: inline-flex;
       align-items: center;
@@ -76,12 +80,14 @@
       position: relative;
       z-index: 1;
     }
+
     .auth-feature-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       margin-top: 24px;
     }
+
     .auth-feature-pill {
       font-size: 12px;
       font-weight: 600;
@@ -96,6 +102,7 @@
       transform: translateY(-2px);
       background: rgba(255, 255, 255, 0.25);
     }
+
     .auth-brand-footer {
       position: absolute;
       left: 56px;
@@ -103,6 +110,7 @@
       font-size: 12.5px;
       color: rgba(255, 255, 255, 0.85);
     }
+
     .auth-form-pane {
       background:
         radial-gradient(circle at 15% 15%, rgba(255, 107, 0, 0.07), transparent 42%),
@@ -114,6 +122,7 @@
       padding: 40px 24px;
       position: relative;
     }
+
     .auth-theme-toggle {
       position: fixed;
       top: 20px;
@@ -132,19 +141,23 @@
       box-shadow: var(--shadow-sm);
       transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
     }
+
     .auth-theme-toggle:hover {
       background: var(--bg-surface-alt);
       border-color: var(--champagne-gold);
       transform: translateY(-1px);
       box-shadow: var(--shadow-md);
     }
+
     .auth-theme-toggle svg {
       width: 18px;
       height: 18px;
     }
+
     [data-theme="dark"] .auth-theme-toggle {
       color: var(--champagne-gold);
     }
+
     .auth-center-wrap {
       width: 100%;
       max-width: 430px;
@@ -152,11 +165,13 @@
       flex-direction: column;
       align-items: center;
     }
+
     .auth-mobile-brand {
       display: none;
       text-align: center;
       margin-bottom: 22px;
     }
+
     .auth-brand-badge {
       display: inline-flex;
       align-items: center;
@@ -169,6 +184,7 @@
       box-shadow: var(--shadow-sm);
       margin-bottom: 10px;
     }
+
     .auth-brand-title {
       font-family: var(--font-heading);
       font-size: 20px;
@@ -177,6 +193,7 @@
       color: var(--text-primary);
       line-height: 1.2;
     }
+
     .auth-brand-tagline {
       font-size: 12px;
       font-weight: 500;
@@ -184,6 +201,7 @@
       letter-spacing: 0.04em;
       margin-top: 3px;
     }
+
     .auth-card {
       width: 100%;
       background: var(--bg-surface);
@@ -193,6 +211,7 @@
       box-shadow: var(--shadow-md);
       animation: fadeSlideUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+
     .demo-chip {
       font-size: 11.5px;
       padding: 5px 11px;
@@ -220,16 +239,20 @@
       color: transparent;
       transition: background-position 0.65s ease, filter 0.3s ease;
     }
+
     .dev-credit-shine:hover {
       background-position: 0% 0;
       filter: drop-shadow(0 0 6px rgba(255, 107, 0, 0.35));
     }
+
     .password-input-wrap {
       position: relative;
     }
+
     .password-input-wrap .form-control {
       padding-right: 42px;
     }
+
     .password-toggle-btn {
       position: absolute;
       top: 50%;
@@ -248,40 +271,63 @@
       cursor: pointer;
       transition: color var(--transition-fast), background var(--transition-fast);
     }
+
     .password-toggle-btn:hover {
       color: var(--text-primary);
       background: var(--forest-green-soft);
     }
+
     .password-toggle-btn svg {
       width: 17px;
       height: 17px;
     }
+
     .auth-footer-meta {
       margin-top: 20px;
       font-size: 12px;
       color: var(--text-muted);
       text-align: center;
     }
+
     [data-theme="dark"] .auth-footer-meta {
       color: #E2E8F0;
     }
+
     [data-theme="dark"] .demo-chip {
       color: #FFF7ED;
     }
+
     [data-theme="dark"] code {
       color: #FDBA74;
     }
+
     @media (max-width: 991.98px) {
-      .auth-split { grid-template-columns: 1fr; }
-      .auth-brand-pane { display: none; }
-      .auth-mobile-brand { display: block; }
+      .auth-split {
+        grid-template-columns: 1fr;
+      }
+
+      .auth-brand-pane {
+        display: none;
+      }
+
+      .auth-mobile-brand {
+        display: block;
+      }
     }
+
     @media (max-width: 575.98px) {
-      .auth-card { padding: 28px 22px; }
-      .auth-theme-toggle { top: 14px; right: 14px; }
+      .auth-card {
+        padding: 28px 22px;
+      }
+
+      .auth-theme-toggle {
+        top: 14px;
+        right: 14px;
+      }
     }
   </style>
 </head>
+
 <body>
   <button class="auth-theme-toggle" id="authThemeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">
     <i data-lucide="moon" id="themeToggleIcon"></i>
@@ -295,17 +341,21 @@
             <img src="../assets/images/peoply-mark.svg" alt="PEOPLY" width="30" height="30">
           </div>
           <div>
-            <div class="font-heading" style="font-size:21px;letter-spacing:0.08em;color:#FFFFFF;line-height:1.15;">PEOPLY</div>
+            <div class="font-heading" style="font-size:21px;letter-spacing:0.08em;color:#FFFFFF;line-height:1.15;">
+              PEOPLY</div>
             <div style="font-size:12px;color:#FFF7ED;letter-spacing:0.04em;opacity:0.9;">People. Work. Growth.</div>
           </div>
         </div>
 
-        <div class="mb-2" style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#FFF7ED;font-weight:600;opacity:0.92;">Enterprise Workforce Platform</div>
+        <div class="mb-2"
+          style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#FFF7ED;font-weight:600;opacity:0.92;">
+          Enterprise Workforce Platform</div>
         <h1 style="font-size:34px;line-height:1.22;color:#FFFFFF;" class="mb-3">
           Clarity across every person, shift, leave, and payslip.
         </h1>
         <p style="color:rgba(255,255,255,0.92);font-size:15px;line-height:1.65;margin-bottom:0;">
-          Manage your entire workforce in one unified HRMS — from real-time attendance tracking and multi-level leave approvals to automated Indian statutory payroll, performance reviews, and employee self-service.
+          Manage your entire workforce in one unified HRMS — from real-time attendance tracking and multi-level leave
+          approvals to automated Indian statutory payroll, performance reviews, and employee self-service.
         </p>
         <div class="auth-feature-pills">
           <span class="auth-feature-pill">Attendance &amp; Shifts</span>
@@ -334,45 +384,51 @@
         </div>
 
         <div class="auth-card">
-        <div class="text-center mb-4">
-          <h2 class="h4 mb-1">Welcome back</h2>
-          <p class="text-muted mb-0" style="font-size:13px;">Sign in to your PEOPLY workspace</p>
-        </div>
-
-        <div id="loginError" class="alert alert-danger py-2 px-3 d-none" style="font-size:13px;"></div>
-
-        <form id="loginForm">
-          <div class="mb-3">
-            <label class="form-label fw-medium">Work Email</label>
-            <input type="email" class="form-control" id="emailInput" placeholder="name@company.com" required>
+          <div class="text-center mb-4">
+            <h2 class="h4 mb-1">Welcome back</h2>
+            <p class="text-muted mb-0" style="font-size:13px;">Sign in to your PEOPLY workspace</p>
           </div>
-          <div class="mb-3">
-            <div class="d-flex justify-content-between align-items-center">
-              <label class="form-label fw-medium mb-1">Password</label>
-              <a href="forgot-password.html" style="font-size:12px;color:var(--forest-green);text-decoration:none;font-weight:500;">Forgot password?</a>
+
+          <div id="loginError" class="alert alert-danger py-2 px-3 d-none" style="font-size:13px;"></div>
+
+          <form id="loginForm">
+            <div class="mb-3">
+              <label class="form-label fw-medium">Work Email</label>
+              <input type="email" class="form-control" id="emailInput" placeholder="name@company.com" required>
             </div>
-            <div class="password-input-wrap">
-              <input type="password" class="form-control" id="passwordInput" placeholder="Enter your password" required>
-              <button type="button" class="password-toggle-btn" id="togglePasswordBtn" aria-label="Show password" title="Show password">
-                <i data-lucide="eye"></i>
-              </button>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <label class="form-label fw-medium mb-1">Password</label>
+                <a href="forgot-password.html"
+                  style="font-size:12px;color:var(--forest-green);text-decoration:none;font-weight:500;">Forgot
+                  password?</a>
+              </div>
+              <div class="password-input-wrap">
+                <input type="password" class="form-control" id="passwordInput" placeholder="Enter your password"
+                  required>
+                <button type="button" class="password-toggle-btn" id="togglePasswordBtn" aria-label="Show password"
+                  title="Show password">
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn-peoply w-100 justify-content-center py-2 mt-2" id="loginBtn">
+              <span>Sign In</span>
+            </button>
+          </form>
+
+          <div class="mt-4 pt-3 border-top text-center">
+            <div class="text-muted mb-2" style="font-size:11.5px;">Quick fill seeded accounts (password:
+              <code>Peoply@123</code>):
+            </div>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+              <button type="button" class="demo-chip" data-email="superadmin@peoply.local">Super Admin</button>
+              <button type="button" class="demo-chip" data-email="hr@peoply.local">HR Admin</button>
+              <button type="button" class="demo-chip" data-email="manager@peoply.local">Manager</button>
+              <button type="button" class="demo-chip" data-email="employee@peoply.local">Employee</button>
             </div>
           </div>
-          <button type="submit" class="btn-peoply w-100 justify-content-center py-2 mt-2" id="loginBtn">
-            <span>Sign In</span>
-          </button>
-        </form>
-
-        <div class="mt-4 pt-3 border-top text-center">
-          <div class="text-muted mb-2" style="font-size:11.5px;">Quick fill seeded accounts (password: <code>Peoply@123</code>):</div>
-          <div class="d-flex flex-wrap justify-content-center gap-2">
-            <button type="button" class="demo-chip" data-email="superadmin@peoply.local">Super Admin</button>
-            <button type="button" class="demo-chip" data-email="hr@peoply.local">HR Admin</button>
-            <button type="button" class="demo-chip" data-email="manager@peoply.local">Manager</button>
-            <button type="button" class="demo-chip" data-email="employee@peoply.local">Employee</button>
-          </div>
         </div>
-      </div>
 
         <div class="auth-footer-meta">
           Role-Based Access &bull; Automated Payroll &bull; Audit Trail
@@ -418,7 +474,7 @@
 
     // Pre-warm Render backend as soon as login page opens so Sign In is faster
     if (PeoplyAPI.getBaseUrl().startsWith('https://')) {
-      fetch(`${PeoplyAPI.getBaseUrl()}/auth/login/`, { method: 'OPTIONS' }).catch(() => {});
+      fetch(`${PeoplyAPI.getBaseUrl()}/auth/login/`, { method: 'OPTIONS' }).catch(() => { });
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -451,5 +507,5 @@
     });
   </script>
 </body>
-</html>
 
+</html>
