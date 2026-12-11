@@ -250,6 +250,11 @@
     }
 
     async function loadDashboard() {
+      const kpiEl = document.getElementById('adminKpis');
+      if (!kpiEl.children.length) {
+        kpiEl.innerHTML = Array(6).fill('<div class="kpi-tile"><div class="w-100"><div class="skeleton-line w-50 mb-2"></div><div class="skeleton-line w-75" style="height:24px;"></div></div></div>').join('');
+        document.getElementById('pendingLeavesBody').innerHTML = '<tr><td colspan="6" class="py-3"><div class="skeleton-line mb-2"></div><div class="skeleton-line w-75"></div></td></tr>';
+      }
       await PeoplyAPI.getWithCache('/reports/dashboard/', renderDashboard);
     }
 
