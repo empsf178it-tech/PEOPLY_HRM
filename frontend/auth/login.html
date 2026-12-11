@@ -29,6 +29,7 @@
       position: relative;
       overflow: hidden;
     }
+
     .auth-brand-pane::before,
     .auth-brand-pane::after {
       content: "";
@@ -38,12 +39,14 @@
       pointer-events: none;
       animation: authOrbFloat 9s ease-in-out infinite alternate;
     }
+
     .auth-brand-pane::before {
       width: 340px;
       height: 340px;
       top: -90px;
       right: -80px;
     }
+
     .auth-brand-pane::after {
       width: 260px;
       height: 260px;
@@ -51,13 +54,29 @@
       left: -60px;
       animation-delay: -4.5s;
     }
+
     @keyframes authOrbFloat {
-      0% { transform: translate(0, 0) scale(1); opacity: 0.7; }
-      100% { transform: translate(-18px, 22px) scale(1.08); opacity: 1; }
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: translate(-18px, 22px) scale(1.08);
+        opacity: 1;
+      }
     }
+
     @keyframes authLogoFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
     }
 
     [data-theme="dark"] .auth-brand-pane {
@@ -76,7 +95,8 @@
       flex-shrink: 0;
       animation: authLogoFloat 4s ease-in-out infinite;
     }
-    .auth-brand-pane > * {
+
+    .auth-brand-pane>* {
       position: relative;
       z-index: 1;
     }
@@ -98,6 +118,7 @@
       color: #FFFFFF;
       transition: transform var(--transition-fast), background var(--transition-fast);
     }
+
     .auth-feature-pill:hover {
       transform: translateY(-2px);
       background: rgba(255, 255, 255, 0.25);
@@ -222,10 +243,12 @@
       cursor: pointer;
       transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
     }
+
     .demo-chip:hover {
       border-color: var(--champagne-gold);
       transform: translateY(-1px);
     }
+
     .dev-credit-shine {
       display: inline-block;
       margin-top: 4px;
