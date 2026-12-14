@@ -254,6 +254,26 @@
   filter: drop-shadow(0 0 6px rgba(255, 107, 0, 0.35));
 }
 
+.caps-lock-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #D97706;
+}
+
+[data-theme="dark"] .caps-lock-hint {
+  color: #FBBF24;
+}
+
+body.auth-page-leaving {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
 @media (max-width: 575.98px) {
   .auth-theme-toggle {
     top: 14px;

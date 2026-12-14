@@ -37,6 +37,40 @@
   animation: skeletonShimmer 1.4s infinite linear;
 }
 
+/* Premium dashboard card elevation & specular top-rim glow */
+.kpi-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.kpi-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 8%, rgba(255, 107, 0, 0.72) 50%, transparent 92%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.kpi-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 107, 0, 0.34);
+  box-shadow: 0 12px 26px rgba(28, 25, 23, 0.08);
+}
+
+.kpi-card:hover::before {
+  opacity: 1;
+}
+
+.peoply-panel {
+  transition: box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
