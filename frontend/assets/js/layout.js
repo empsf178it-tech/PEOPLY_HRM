@@ -157,9 +157,6 @@ const PeoplyShell = (() => {
           </button>
         </div>
         <nav class="sidebar-nav">${navHtml}</nav>
-        <div class="sidebar-dev-credit" style="padding:12px 14px;border-top:1px solid rgba(255,255,255,0.08);text-align:center;font-size:11.5px;flex-shrink:0;">
-          <span class="dev-credit-shine" style="font-weight:700;">Developed by Santhosh</span>
-        </div>
       `;
     }
 
