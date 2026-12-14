@@ -65,6 +65,8 @@ const PeoplyUI = (() => {
 
   function countUp(el, target, duration = 550) {
     if (!el) return;
+    if (el._kpiRafId) cancelAnimationFrame(el._kpiRafId);
+    el.dataset.kpiManaged = '1';
     const end = Number(target) || 0;
     const isFloat = !Number.isInteger(end);
     const start = performance.now();
@@ -72,9 +74,14 @@ const PeoplyUI = (() => {
       const p = Math.min(1, (now - start) / duration);
       const val = end * p;
       el.textContent = isFloat ? val.toFixed(1) : Math.round(val).toLocaleString('en-IN');
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) {
+        el._kpiRafId = requestAnimationFrame(step);
+      } else {
+        el.textContent = isFloat ? end.toFixed(1) : end.toLocaleString('en-IN');
+        delete el._kpiRafId;
+      }
     }
-    requestAnimationFrame(step);
+    el._kpiRafId = requestAnimationFrame(step);
   }
 
   function initials(name) {
@@ -96,6 +103,7 @@ const PeoplyUI = (() => {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     function animateKpiText(el, rawText) {
+      if (el.hasAttribute('data-count') || el.dataset.kpiManaged === '1') return;
       const text = (rawText || '').trim();
       if (!text || el.dataset.kpiAnimating === '1' || el.dataset.kpiDone === text) return;
       const m = text.match(/^([^0-9-]*)(-?[\d,]+(?:\.\d+)?)(.*)$/);
