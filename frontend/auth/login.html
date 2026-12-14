@@ -21,9 +21,9 @@
 
     .auth-brand-pane {
       background:
-        radial-gradient(circle at 72% 28%, rgba(251, 146, 60, 0.42) 0%, transparent 52%),
-        linear-gradient(140deg, #9A3412 0%, #C2410C 42%, #EA580C 100%);
-      background-size: 140% 140%;
+        radial-gradient(ellipse 60% 50% at 44% 58%, rgba(235, 128, 56, 0.32) 0%, transparent 72%),
+        linear-gradient(96deg, #BA5620 0%, #CC6B2E 44%, #8E3D18 100%);
+      background-size: 120% 120%;
       color: #FFFFFF;
       padding: 34px 52px 0;
       display: flex;
@@ -156,8 +156,10 @@
     }
 
     [data-theme="dark"] .auth-brand-pane {
-      background: linear-gradient(135deg, #9A3412 0%, #7C2D12 55%, #431407 100%);
-      background-size: 160% 160%;
+      background:
+        radial-gradient(ellipse 60% 50% at 44% 58%, rgba(210, 108, 42, 0.28) 0%, transparent 72%),
+        linear-gradient(96deg, #A34819 0%, #B65A24 44%, #7A3212 100%);
+      background-size: 120% 120%;
     }
 
     .auth-brand-logo-wrap {
@@ -287,11 +289,11 @@
     .auth-hero-showcase {
       position: relative;
       width: calc(100% + 104px);
-      margin: -10px -52px 0;
+      margin: -12px -52px 0;
       overflow: hidden;
       pointer-events: none;
-      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 6%, #000 11%);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 6%, #000 11%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 8%, rgba(0, 0, 0, 0.9) 16%, #000 24%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 8%, rgba(0, 0, 0, 0.9) 16%, #000 24%);
       animation: authFadeUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 440ms both;
     }
 
@@ -299,8 +301,12 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(168, 60, 18, 0.4) 0%, transparent 9%);
+      background: linear-gradient(180deg, rgba(168, 72, 24, 0.25) 0%, transparent 14%);
       pointer-events: none;
+    }
+
+    [data-theme="dark"] .auth-hero-showcase::after {
+      background: linear-gradient(180deg, rgba(145, 58, 18, 0.35) 0%, transparent 16%);
     }
 
     .auth-hero-showcase img {
