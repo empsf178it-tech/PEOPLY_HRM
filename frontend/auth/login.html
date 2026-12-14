@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/components.css">
   <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/auth.css">
   <style>
     .auth-split {
       min-height: 100vh;
@@ -176,7 +177,26 @@
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
     }
 
-    .auth-brand-pane>*:not(.auth-brand-grid):not(.auth-brand-footer) {
+    .auth-brand-spotlight {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        460px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 214, 153, 0.08) 40%,
+        transparent 70%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 0;
+    }
+
+    .auth-brand-pane:hover .auth-brand-spotlight {
+      opacity: 1;
+    }
+
+    .auth-brand-pane>*:not(.auth-brand-grid):not(.auth-brand-spotlight):not(.auth-brand-footer) {
       position: relative;
       z-index: 1;
     }
@@ -567,6 +587,19 @@
       color: #FDBA74;
     }
 
+    .demo-chip.active {
+      border-color: #FF6B00;
+      background: rgba(255, 107, 0, 0.14);
+      color: #C2410C;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(255, 107, 0, 0.16);
+    }
+
+    [data-theme="dark"] .demo-chip.active {
+      background: rgba(255, 107, 0, 0.24);
+      color: #FDBA74;
+    }
+
     @media (max-width: 991.98px) {
       .auth-split {
         grid-template-columns: 1fr;
@@ -625,6 +658,7 @@
   <div class="auth-split">
     <aside class="auth-brand-pane">
       <div class="auth-brand-grid" aria-hidden="true"></div>
+      <div class="auth-brand-spotlight" aria-hidden="true"></div>
       <div style="max-width:480px;">
         <div class="d-flex align-items-center gap-3 mb-4 auth-stagger-1">
           <div class="auth-brand-logo-wrap">
@@ -673,7 +707,7 @@
           <div class="auth-brand-tagline">People. Work. Growth.</div>
         </div>
 
-        <div class="auth-card">
+        <div class="auth-card auth-card-anim">
           <div class="text-center mb-4">
             <h2 class="h4 mb-1">Welcome back</h2>
             <p class="text-muted mb-0" style="font-size:13px;">Sign in to your PEOPLY workspace</p>
@@ -702,7 +736,7 @@
                 </button>
               </div>
             </div>
-            <button type="submit" class="btn-peoply w-100 justify-content-center py-2 mt-2" id="loginBtn">
+            <button type="submit" class="btn-peoply auth-btn-sheen w-100 justify-content-center py-2 mt-2" id="loginBtn">
               <span>Sign In</span>
             </button>
           </form>
@@ -745,12 +779,43 @@
       togglePasswordBtn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}"></i>`;
       lucide.createIcons();
     };
-    document.querySelectorAll('.demo-chip').forEach((btn) => {
+    // Cursor-follow spotlight glow on the brand pane
+    const brandPane = document.querySelector('.auth-brand-pane');
+    if (brandPane) {
+      brandPane.addEventListener('mousemove', (e) => {
+        const rect = brandPane.getBoundingClientRect();
+        brandPane.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        brandPane.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    }
+
+    const emailInputEl = document.getElementById('emailInput');
+    const demoChips = document.querySelectorAll('.demo-chip');
+    demoChips.forEach((btn) => {
       btn.onclick = () => {
-        document.getElementById('emailInput').value = btn.dataset.email;
-        document.getElementById('passwordInput').value = 'Peoply@123';
+        emailInputEl.value = btn.dataset.email;
+        passwordInput.value = 'Peoply@123';
+        demoChips.forEach((c) => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.auth-input-ring').forEach((ring) => {
+          ring.classList.remove('auth-input-flash');
+          void ring.offsetWidth;
+          ring.classList.add('auth-input-flash');
+        });
       };
     });
+
+    emailInputEl.addEventListener('input', () => {
+      demoChips.forEach((c) => c.classList.toggle('active', c.dataset.email === emailInputEl.value.trim()));
+    });
+
+    function triggerCardShake() {
+      const card = document.querySelector('.auth-card');
+      if (!card) return;
+      card.classList.remove('auth-card-shake');
+      void card.offsetWidth;
+      card.classList.add('auth-card-shake');
+    }
 
     function resetLoginButton() {
       const btn = document.getElementById('loginBtn');
@@ -776,22 +841,24 @@
       btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Signing in...';
       try {
         const res = await PeoplyAPI.post('/auth/login/', {
-          email: document.getElementById('emailInput').value.trim(),
-          password: document.getElementById('passwordInput').value,
+          email: emailInputEl.value.trim(),
+          password: passwordInput.value,
         }, { skipAuth: true });
         PeoplyAPI.setTokens(res.access, res.refresh);
         localStorage.setItem('peoply_user', JSON.stringify(res.user));
+        btn.innerHTML = '<i data-lucide="check" style="width:16px;height:16px;" class="me-1"></i>Signed in!';
+        if (window.lucide) lucide.createIcons();
         const role = res.user.role_name;
-        if (role === 'SUPER_ADMIN' || role === 'HR_ADMIN') {
-          window.location.href = '../admin/dashboard.html';
-        } else if (role === 'MANAGER') {
-          window.location.href = '../manager/dashboard.html';
-        } else {
-          window.location.href = '../employee/dashboard.html';
-        }
+        const target = (role === 'SUPER_ADMIN' || role === 'HR_ADMIN')
+          ? '../admin/dashboard.html'
+          : role === 'MANAGER'
+            ? '../manager/dashboard.html'
+            : '../employee/dashboard.html';
+        setTimeout(() => { window.location.href = target; }, 220);
       } catch (err) {
         errEl.textContent = err.message || 'Unable to sign in.';
         errEl.classList.remove('d-none');
+        triggerCardShake();
         resetLoginButton();
       }
     });

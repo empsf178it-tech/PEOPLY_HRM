@@ -1,0 +1,276 @@
+/* Shared Auth Pages Animations & Micro-interactions */
+
+@keyframes authCardEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes authCardShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes authAmbientPulse {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(18px, -14px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes authInputBorderSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes authInputFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 107, 0, 0.22);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 107, 0, 0);
+  }
+}
+
+.auth-ambient-bg {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 107, 0, 0.08), transparent 42%),
+    radial-gradient(circle at 85% 85%, rgba(255, 149, 0, 0.14), transparent 45%),
+    var(--bg-app);
+  position: relative;
+  overflow-x: hidden;
+}
+
+.auth-ambient-bg::before {
+  content: "";
+  position: fixed;
+  width: 420px;
+  height: 420px;
+  top: -120px;
+  right: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 107, 0, 0.09) 0%, transparent 68%);
+  pointer-events: none;
+  animation: authAmbientPulse 9s ease-in-out infinite alternate;
+}
+
+.auth-theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 20;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--forest-green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.auth-theme-toggle:hover {
+  background: var(--bg-surface-alt);
+  border-color: var(--champagne-gold);
+  transform: translateY(-2px) rotate(10deg);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-theme-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+[data-theme="dark"] .auth-theme-toggle {
+  color: var(--champagne-gold);
+}
+
+.auth-card-anim {
+  border-radius: 16px;
+  animation: authCardEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+
+.auth-card-anim:hover {
+  box-shadow: 0 18px 40px rgba(28, 25, 23, 0.09);
+}
+
+[data-theme="dark"] .auth-card-anim:hover {
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+.auth-card-shake {
+  animation: authCardShake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+}
+
+/* Rotating glowing border around inputs on hover / focus */
+.auth-input-ring {
+  position: relative;
+  border-radius: 10px;
+  padding: 2px;
+  overflow: hidden;
+  background: transparent;
+  transition: box-shadow 0.25s ease;
+}
+
+.auth-input-ring::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(0deg);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 215deg,
+    rgba(255, 107, 0, 0.35) 260deg,
+    #FF6B00 305deg,
+    #FFB347 335deg,
+    transparent 360deg
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 0;
+}
+
+.auth-input-ring:hover::before,
+.auth-input-ring:focus-within::before {
+  opacity: 1;
+  animation: authInputBorderSpin 2.2s linear infinite;
+}
+
+.auth-input-ring:hover,
+.auth-input-ring:focus-within {
+  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.12);
+}
+
+.auth-input-ring .form-control {
+  position: relative;
+  z-index: 1;
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.auth-input-ring:hover .form-control,
+.auth-input-ring:focus-within .form-control {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.auth-input-ring.auth-input-flash {
+  animation: authInputFlash 600ms ease;
+}
+
+.auth-input-ring .password-toggle-btn {
+  z-index: 2;
+}
+
+/* Gloss sheen sweep on primary auth submit buttons */
+.auth-btn-sheen {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.2s ease;
+}
+
+.auth-btn-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -110%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.36) 50%, transparent 80%);
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.auth-btn-sheen:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 22px rgba(234, 88, 12, 0.32);
+}
+
+.auth-btn-sheen:hover:not(:disabled)::after {
+  left: 140%;
+}
+
+.auth-btn-sheen:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.dev-credit-shine {
+  display: inline-block;
+  margin-top: 4px;
+  font-weight: 600;
+  cursor: default;
+  background: linear-gradient(110deg, var(--text-secondary) 35%, #FF6B00 47%, #FFD08A 50%, #FF6B00 53%, var(--text-secondary) 65%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 0.65s ease, filter 0.3s ease;
+}
+
+.dev-credit-shine:hover {
+  background-position: 0% 0;
+  filter: drop-shadow(0 0 6px rgba(255, 107, 0, 0.35));
+}
+
+@media (max-width: 575.98px) {
+  .auth-theme-toggle {
+    top: 14px;
+    right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-ambient-bg::before,
+  .auth-card-anim,
+  .auth-card-shake,
+  .auth-input-ring::before,
+  .auth-input-ring.auth-input-flash {
+    animation: none !important;
+  }
+
+  .auth-btn-sheen::after {
+    display: none;
+  }
+}
