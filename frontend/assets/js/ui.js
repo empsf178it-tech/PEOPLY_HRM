@@ -90,6 +90,67 @@ const PeoplyUI = (() => {
     return Array.isArray(res) ? res : (res.results || []);
   }
 
+  // Auto-animate .kpi-value numbers when dashboards populate stats
+  (function initAutoKpiCountUp() {
+    if (typeof window === 'undefined' || !window.MutationObserver) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    function animateKpiText(el, rawText) {
+      const text = (rawText || '').trim();
+      if (!text || el.dataset.kpiAnimating === '1' || el.dataset.kpiDone === text) return;
+      const m = text.match(/^([^0-9-]*)(-?[\d,]+(?:\.\d+)?)(.*)$/);
+      if (!m) return;
+      const prefix = m[1];
+      const numStr = m[2];
+      const suffix = m[3];
+      const target = parseFloat(numStr.replace(/,/g, ''));
+      if (!isFinite(target) || target === 0) return;
+
+      const decimals = (numStr.split('.')[1] || '').length;
+      const hasCommas = numStr.includes(',');
+      const duration = 420;
+      const start = performance.now();
+      el.dataset.kpiAnimating = '1';
+      el.dataset.kpiDone = text;
+
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = target * eased;
+        const formatted = decimals > 0
+          ? current.toFixed(decimals)
+          : (hasCommas ? Math.round(current).toLocaleString('en-IN') : String(Math.round(current)));
+        el.textContent = `${prefix}${formatted}${suffix}`;
+        if (t < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          el.textContent = text;
+          delete el.dataset.kpiAnimating;
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function observeKpis() {
+      document.querySelectorAll('.kpi-value').forEach((el) => {
+        if (el.dataset.kpiObserved) return;
+        el.dataset.kpiObserved = '1';
+        animateKpiText(el, el.textContent);
+        const obs = new MutationObserver(() => {
+          if (el.dataset.kpiAnimating === '1') return;
+          animateKpiText(el, el.textContent);
+        });
+        obs.observe(el, { childList: true, characterData: true, subtree: true });
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', observeKpis);
+    } else {
+      observeKpis();
+    }
+  })();
+
   return { toast, escapeHtml, formatCurrency, formatDate, formatTime, statusBadge, countUp, initials, unwrapList };
 })();
 
