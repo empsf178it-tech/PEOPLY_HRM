@@ -369,9 +369,74 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
 
-    .auth-card .form-control:focus {
-      border-color: var(--champagne-gold);
-      box-shadow: 0 0 0 3.5px rgba(255, 107, 0, 0.16);
+    .auth-input-ring {
+      position: relative;
+      border-radius: 10px;
+      padding: 2px;
+      overflow: hidden;
+      background: transparent;
+      transition: box-shadow 0.25s ease;
+    }
+
+    .auth-input-ring::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 240%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%) rotate(0deg);
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 215deg,
+        rgba(255, 107, 0, 0.35) 260deg,
+        #FF6B00 305deg,
+        #FFB347 335deg,
+        transparent 360deg
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 0;
+    }
+
+    .auth-input-ring:hover::before,
+    .auth-input-ring:focus-within::before {
+      opacity: 1;
+      animation: authInputBorderSpin 2.2s linear infinite;
+    }
+
+    .auth-input-ring:hover,
+    .auth-input-ring:focus-within {
+      box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.12);
+    }
+
+    .auth-input-ring .form-control {
+      position: relative;
+      z-index: 1;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+    }
+
+    .auth-input-ring:hover .form-control,
+    .auth-input-ring:focus-within .form-control {
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .auth-input-ring .password-toggle-btn {
+      z-index: 2;
+    }
+
+    @keyframes authInputBorderSpin {
+      from {
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+
+      to {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
     }
 
     #loginBtn {
@@ -540,7 +605,8 @@
       .auth-stagger-3,
       .auth-stagger-4,
       .auth-stagger-5,
-      .auth-stagger-6 {
+      .auth-stagger-6,
+      .auth-input-ring::before {
         animation: none !important;
       }
 
@@ -618,14 +684,16 @@
           <form id="loginForm">
             <div class="mb-3">
               <label class="form-label fw-medium">Work Email</label>
-              <input type="email" class="form-control" id="emailInput" placeholder="name@company.com" required>
+              <div class="auth-input-ring">
+                <input type="email" class="form-control" id="emailInput" placeholder="name@company.com" required>
+              </div>
             </div>
             <div class="mb-3">
               <div class="d-flex justify-content-between align-items-center">
                 <label class="form-label fw-medium mb-1">Password</label>
                 <a href="forgot-password.html" class="peoply-link" style="font-size:12px;">Forgot password?</a>
               </div>
-              <div class="password-input-wrap">
+              <div class="auth-input-ring password-input-wrap">
                 <input type="password" class="form-control" id="passwordInput" placeholder="Enter your password"
                   required>
                 <button type="button" class="password-toggle-btn" id="togglePasswordBtn" aria-label="Show password"
