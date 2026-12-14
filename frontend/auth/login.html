@@ -19,7 +19,8 @@
     }
 
     .auth-brand-pane {
-      background: linear-gradient(145deg, #FF6B00 0%, #EA580C 52%, #C2410C 100%);
+      background: linear-gradient(135deg, #FF6B00 0%, #EA580C 48%, #C2410C 100%);
+      background-size: 160% 160%;
       color: #FFFFFF;
       padding: 48px 56px;
       display: flex;
@@ -28,6 +29,7 @@
       border-right: 1px solid rgba(255, 247, 237, 0.14);
       position: relative;
       overflow: hidden;
+      animation: authGradientShift 14s ease-in-out infinite alternate;
     }
 
     .auth-brand-pane::before,
@@ -35,34 +37,69 @@
       content: "";
       position: absolute;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 214, 153, 0.08) 45%, transparent 72%);
       pointer-events: none;
-      animation: authOrbFloat 9s ease-in-out infinite alternate;
+      animation: authOrbFloat 10s ease-in-out infinite alternate;
+      will-change: transform, opacity;
     }
 
     .auth-brand-pane::before {
-      width: 340px;
-      height: 340px;
-      top: -90px;
-      right: -80px;
+      width: 380px;
+      height: 380px;
+      top: -100px;
+      right: -90px;
     }
 
     .auth-brand-pane::after {
-      width: 260px;
-      height: 260px;
-      bottom: -70px;
-      left: -60px;
-      animation-delay: -4.5s;
+      width: 290px;
+      height: 290px;
+      bottom: -80px;
+      left: -70px;
+      animation-delay: -5s;
+    }
+
+    .auth-brand-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at 35% 45%, rgba(0, 0, 0, 0.75) 0%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at 35% 45%, rgba(0, 0, 0, 0.75) 0%, transparent 78%);
+      pointer-events: none;
+      z-index: 0;
+      animation: authGridDrift 24s linear infinite;
+    }
+
+    @keyframes authGradientShift {
+      0% {
+        background-position: 0% 30%;
+      }
+
+      100% {
+        background-position: 100% 70%;
+      }
+    }
+
+    @keyframes authGridDrift {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+
+      100% {
+        transform: translate3d(42px, 42px, 0);
+      }
     }
 
     @keyframes authOrbFloat {
       0% {
-        transform: translate(0, 0) scale(1);
-        opacity: 0.7;
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.65;
       }
 
       100% {
-        transform: translate(-18px, 22px) scale(1.08);
+        transform: translate3d(-22px, 26px, 0) scale(1.1);
         opacity: 1;
       }
     }
@@ -75,12 +112,49 @@
       }
 
       50% {
-        transform: translateY(-4px);
+        transform: translateY(-5px);
+      }
+    }
+
+    @keyframes authFadeUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes authCardEnter {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.985);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes authAmbientPulse {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.75;
+      }
+
+      100% {
+        transform: translate3d(18px, -14px, 0) scale(1.08);
+        opacity: 1;
       }
     }
 
     [data-theme="dark"] .auth-brand-pane {
-      background: linear-gradient(145deg, #9A3412 0%, #7C2D12 55%, #431407 100%);
+      background: linear-gradient(135deg, #9A3412 0%, #7C2D12 55%, #431407 100%);
+      background-size: 160% 160%;
     }
 
     .auth-brand-logo-wrap {
@@ -91,14 +165,44 @@
       height: 48px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.96);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
       flex-shrink: 0;
       animation: authLogoFloat 4s ease-in-out infinite;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     }
 
-    .auth-brand-pane>* {
+    .auth-brand-logo-wrap:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    .auth-brand-pane>*:not(.auth-brand-grid) {
       position: relative;
       z-index: 1;
+    }
+
+    .auth-stagger-1 {
+      animation: authFadeUp 520ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+    }
+
+    .auth-stagger-2 {
+      animation: authFadeUp 520ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+    }
+
+    .auth-stagger-3 {
+      animation: authFadeUp 540ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+    }
+
+    .auth-stagger-4 {
+      animation: authFadeUp 540ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+    }
+
+    .auth-stagger-5 {
+      animation: authFadeUp 540ms cubic-bezier(0.22, 1, 0.36, 1) 380ms both;
+    }
+
+    .auth-stagger-6 {
+      animation: authFadeUp 540ms cubic-bezier(0.22, 1, 0.36, 1) 460ms both;
     }
 
     .auth-feature-pills {
@@ -116,12 +220,16 @@
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.32);
       color: #FFFFFF;
-      transition: transform var(--transition-fast), background var(--transition-fast);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
     .auth-feature-pill:hover {
-      transform: translateY(-2px);
-      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 8px 18px rgba(124, 45, 18, 0.22);
     }
 
     .auth-brand-footer {
@@ -134,7 +242,7 @@
 
     .auth-form-pane {
       background:
-        radial-gradient(circle at 15% 15%, rgba(255, 107, 0, 0.07), transparent 42%),
+        radial-gradient(circle at 15% 15%, rgba(255, 107, 0, 0.08), transparent 42%),
         radial-gradient(circle at 85% 85%, rgba(255, 149, 0, 0.14), transparent 45%),
         var(--bg-app);
       display: flex;
@@ -142,6 +250,20 @@
       justify-content: center;
       padding: 40px 24px;
       position: relative;
+      overflow: hidden;
+    }
+
+    .auth-form-pane::before {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      top: -120px;
+      right: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 107, 0, 0.09) 0%, transparent 68%);
+      pointer-events: none;
+      animation: authAmbientPulse 9s ease-in-out infinite alternate;
     }
 
     .auth-theme-toggle {
@@ -166,7 +288,7 @@
     .auth-theme-toggle:hover {
       background: var(--bg-surface-alt);
       border-color: var(--champagne-gold);
-      transform: translateY(-1px);
+      transform: translateY(-2px) rotate(10deg);
       box-shadow: var(--shadow-md);
     }
 
@@ -227,10 +349,60 @@
       width: 100%;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 34px 32px;
       box-shadow: var(--shadow-md);
-      animation: fadeSlideUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: authCardEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+      transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+    }
+
+    .auth-card:hover {
+      box-shadow: 0 18px 40px rgba(28, 25, 23, 0.09);
+    }
+
+    [data-theme="dark"] .auth-card:hover {
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+    }
+
+    .auth-card .form-control {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .auth-card .form-control:focus {
+      border-color: var(--champagne-gold);
+      box-shadow: 0 0 0 3.5px rgba(255, 107, 0, 0.16);
+    }
+
+    #loginBtn {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.2s ease;
+    }
+
+    #loginBtn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -110%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.36) 50%, transparent 80%);
+      transform: skewX(-18deg);
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    #loginBtn:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      box-shadow: 0 10px 22px rgba(234, 88, 12, 0.32);
+    }
+
+    #loginBtn:hover:not(:disabled)::after {
+      left: 140%;
+    }
+
+    #loginBtn:active:not(:disabled) {
+      transform: translateY(0) scale(0.985);
     }
 
     .demo-chip {
@@ -241,12 +413,17 @@
       background: var(--bg-surface-alt);
       color: var(--text-primary);
       cursor: pointer;
-      transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
 
     .demo-chip:hover {
       border-color: var(--champagne-gold);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(255, 107, 0, 0.14);
+    }
+
+    .demo-chip:active {
+      transform: translateY(0) scale(0.96);
     }
 
     .dev-credit-shine {
@@ -348,6 +525,28 @@
         right: 14px;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .auth-brand-pane,
+      .auth-brand-pane::before,
+      .auth-brand-pane::after,
+      .auth-brand-grid,
+      .auth-brand-logo-wrap,
+      .auth-form-pane::before,
+      .auth-card,
+      .auth-stagger-1,
+      .auth-stagger-2,
+      .auth-stagger-3,
+      .auth-stagger-4,
+      .auth-stagger-5,
+      .auth-stagger-6 {
+        animation: none !important;
+      }
+
+      #loginBtn::after {
+        display: none;
+      }
+    }
   </style>
 </head>
 
@@ -358,8 +557,9 @@
 
   <div class="auth-split">
     <aside class="auth-brand-pane">
+      <div class="auth-brand-grid" aria-hidden="true"></div>
       <div style="max-width:480px;">
-        <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3 mb-4 auth-stagger-1">
           <div class="auth-brand-logo-wrap">
             <img src="../assets/images/peoply-mark.svg" alt="PEOPLY" width="30" height="30">
           </div>
@@ -370,24 +570,24 @@
           </div>
         </div>
 
-        <div class="mb-2"
+        <div class="mb-2 auth-stagger-2"
           style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#FFF7ED;font-weight:600;opacity:0.92;">
           Enterprise Workforce Platform</div>
-        <h1 style="font-size:34px;line-height:1.22;color:#FFFFFF;" class="mb-3">
+        <h1 style="font-size:34px;line-height:1.22;color:#FFFFFF;" class="mb-3 auth-stagger-3">
           Clarity across every person, shift, leave, and payslip.
         </h1>
-        <p style="color:rgba(255,255,255,0.92);font-size:15px;line-height:1.65;margin-bottom:0;">
+        <p class="auth-stagger-4" style="color:rgba(255,255,255,0.92);font-size:15px;line-height:1.65;margin-bottom:0;">
           Manage your entire workforce in one unified HRMS — from real-time attendance tracking and multi-level leave
           approvals to automated Indian statutory payroll, performance reviews, and employee self-service.
         </p>
-        <div class="auth-feature-pills">
+        <div class="auth-feature-pills auth-stagger-5">
           <span class="auth-feature-pill">Attendance &amp; Shifts</span>
           <span class="auth-feature-pill">Statutory Payroll</span>
           <span class="auth-feature-pill">Leave Workflows</span>
         </div>
       </div>
 
-      <div class="auth-brand-footer d-flex gap-3 flex-wrap">
+      <div class="auth-brand-footer d-flex gap-3 flex-wrap auth-stagger-6">
         <span>Role-Based Access</span>
         <span>&bull;</span>
         <span>Automated Payroll</span>
