@@ -1,15 +1,15 @@
 :root {
-  /* Official PEOPLY Palette — Orange Theme */
-  --forest-green: #FF6B00;
-  --forest-green-hover: #EA580C;
-  --forest-green-soft: rgba(255, 107, 0, 0.08);
-  --champagne-gold: #FF9500;
-  --champagne-gold-soft: rgba(255, 149, 0, 0.16);
-  --soft-ivory: #FFF7ED;
-  --sage-mist: #FFEDD5;
-  --charcoal: #1C1917;
+  /* Official ZYRA Palette — Crimson & Gold Theme */
+  --forest-green: #DC2626;
+  --forest-green-hover: #B91C1C;
+  --forest-green-soft: rgba(220, 38, 38, 0.08);
+  --champagne-gold: #F59E0B;
+  --champagne-gold-soft: rgba(245, 158, 11, 0.16);
+  --soft-ivory: #FAF8F6;
+  --sage-mist: #FEF2F2;
+  --charcoal: #18181B;
   --pure-white: #FFFFFF;
-  --muted-grey: #78716C;
+  --muted-grey: #71717A;
 
   /* Semantic Surfaces (Light Mode) */
   --bg-app: var(--soft-ivory);
@@ -53,16 +53,16 @@
 }
 
 [data-theme="dark"] {
-  --bg-app: #141210;
-  --bg-surface: #1C1917;
-  --bg-surface-alt: #292524;
-  --bg-sidebar: #12100E;
-  --text-primary: #FFF7ED;
-  --text-secondary: #FED7AA;
-  --text-muted: #A8A29E;
-  --border-color: rgba(255, 247, 237, 0.10);
-  --border-strong: rgba(255, 247, 237, 0.20);
-  --forest-green-soft: rgba(255, 107, 0, 0.15);
+  --bg-app: #111113;
+  --bg-surface: #18181B;
+  --bg-surface-alt: #27272A;
+  --bg-sidebar: #0E0E10;
+  --text-primary: #FAFAFA;
+  --text-secondary: #FCD34D;
+  --text-muted: #A1A1AA;
+  --border-color: rgba(250, 250, 250, 0.10);
+  --border-strong: rgba(250, 250, 250, 0.20);
+  --forest-green-soft: rgba(220, 38, 38, 0.16);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.30);
   --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.42);

@@ -234,7 +234,7 @@ class PayrollRecordViewSet(viewsets.ModelViewSet):
         ]))
         elements.append(fin_table)
         elements.append(Spacer(1, 8 * mm))
-        elements.append(Paragraph('This is a computer-generated payslip from PEOPLY HRMS.', styles['Italic']))
+        elements.append(Paragraph('This is a computer-generated payslip from ZYRA HRMS.', styles['Italic']))
 
         doc.build(elements)
         buffer.seek(0)

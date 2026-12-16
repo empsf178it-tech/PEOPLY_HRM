@@ -48,7 +48,7 @@
   height: 32px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 149, 0, 0.35);
+  border: 1px solid rgba(220, 38, 38, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -163,7 +163,7 @@
 }
 
 .sidebar-link.active {
-  background: linear-gradient(90deg, rgba(255, 149, 0, 0.22), rgba(255, 107, 0, 0.08));
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.28), rgba(245, 158, 11, 0.08));
   color: var(--pure-white);
   font-weight: 600;
 }
@@ -180,12 +180,12 @@
   bottom: 6px;
   width: 3.5px;
   border-radius: 0 4px 4px 0;
-  background: var(--champagne-gold);
-  box-shadow: 0 0 10px rgba(255, 149, 0, 0.65);
+  background: var(--forest-green);
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.70);
 }
 
 .sidebar-link.active i, .sidebar-link.active svg {
-  color: var(--champagne-gold);
+  color: #FCD34D;
 }
 
 .peoply-sidebar.collapsed .sidebar-link {

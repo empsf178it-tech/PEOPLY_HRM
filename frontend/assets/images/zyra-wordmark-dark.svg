@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 40" fill="none">
+  <defs>
+    <linearGradient id="zyraDark" x1="0" y1="6" x2="0" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#27272A"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="zyraRed" x1="182" y1="21" x2="200" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+  </defs>
+  <!-- Z -->
+  <path d="M4,6 L46,6 L46,11 L15,29 L46,29 L46,34 L4,34 L4,29 L35,11 L4,11 Z" fill="url(#zyraDark)"/>
+  <!-- Y -->
+  <path d="M58,6 L65,6 L79,20 L93,6 L100,6 L82,24 L82,34 L76,34 L76,24 Z" fill="url(#zyraDark)"/>
+  <!-- R -->
+  <path fill-rule="evenodd" d="M112,6 L142,6 C150,6 154,10 154,15.5 C154,20.5 150,24 143,24.5 L155,34 L147,34 L136,24.5 L118,24.5 L118,34 L112,34 Z M118,11 L118,19.5 L141,19.5 C145.5,19.5 148,18 148,15.25 C148,12.5 145.5,11 141,11 Z" fill="url(#zyraDark)"/>
+  <!-- A (chevron) -->
+  <path d="M187.5,6 L194.5,6 L216,34 L208.5,34 L191,11.5 L173.5,34 L166,34 Z" fill="url(#zyraDark)"/>
+  <!-- Red triangle inside A -->
+  <path d="M191,21 L200,34 L182,34 Z" fill="url(#zyraRed)"/>
+</svg>

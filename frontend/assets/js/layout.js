@@ -146,9 +146,9 @@ const PeoplyShell = (() => {
       sidebarEl.innerHTML = `
         <div class="sidebar-brand">
           <a href="${getDashboardHome(role)}" class="sidebar-brand-link">
-            <div class="sidebar-brand-mark"><img src="../assets/images/peoply-mark.svg" alt="PEOPLY" width="24" height="24"></div>
+            <div class="sidebar-brand-mark"><img src="../assets/images/zyra-mark.png" alt="ZYRA" width="24" height="24" style="border-radius:6px;object-fit:cover;"></div>
             <div class="sidebar-brand-text">
-              <span class="sidebar-brand-name">PEOPLY</span>
+              <span class="sidebar-brand-name"><img src="../assets/images/zyra-wordmark.svg" alt="ZYRA" style="height:17px;width:auto;display:block;"></span>
               <span class="sidebar-brand-tagline">People. Work. Growth.</span>
             </div>
           </a>

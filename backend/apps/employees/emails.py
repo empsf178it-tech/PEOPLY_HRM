@@ -40,7 +40,7 @@ def send_employee_welcome_email(employee, initial_password=None):
         greeting=f'Hi {employee.full_name},',
         intro=f'Your employee profile on {company} has been created. Please sign in and update your password on first login.',
         details=emp_details,
-        cta_label='Sign In to PEOPLY',
+        cta_label='Sign In to ZYRA',
         footer_note=f'Sent by {company} HR Team',
     )
 

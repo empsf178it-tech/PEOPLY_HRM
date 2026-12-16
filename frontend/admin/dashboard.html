@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard — PEOPLY HRMS</title>
-  <link rel="icon" type="image/svg+xml" href="../assets/images/peoply-mark.svg">
+  <title>Admin Dashboard — ZYRA HRMS</title>
+  <link rel="icon" type="image/png" href="../assets/images/zyra-mark.png">
   <link href="../assets/vendor/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/layout.css">
@@ -132,8 +132,8 @@
         data: {
           labels: (data.attendance_overview || []).map((x) => x.date),
           datasets: [
-            { label: 'Present', data: (data.attendance_overview || []).map((x) => x.present), backgroundColor: '#FF6B00', borderRadius: 6 },
-            { label: 'Late', data: (data.attendance_overview || []).map((x) => x.late), backgroundColor: '#FF9500', borderRadius: 6 },
+            { label: 'Present', data: (data.attendance_overview || []).map((x) => x.present), backgroundColor: '#DC2626', borderRadius: 6 },
+            { label: 'Late', data: (data.attendance_overview || []).map((x) => x.late), backgroundColor: '#F59E0B', borderRadius: 6 },
           ],
         },
         options: {
@@ -156,7 +156,7 @@
           labels: (data.department_distribution || []).map((d) => d.name),
           datasets: [{
             data: (data.department_distribution || []).map((d) => d.count),
-            backgroundColor: ['#FF6B00', '#FF9500', '#F97316', '#FDBA74', '#44403C'],
+            backgroundColor: ['#DC2626', '#F59E0B', '#991B1B', '#FCD34D', '#3F3F46'],
             borderWidth: 0,
           }],
         },
@@ -271,7 +271,7 @@
     (async () => {
       const user = await PeoplyShell.init({
         pageTitle: 'Executive HR Dashboard',
-        breadcrumb: 'PEOPLY / Overview',
+        breadcrumb: 'ZYRA / Overview',
         activeNav: 'dashboard',
         allowedRoles: ['SUPER_ADMIN', 'HR_ADMIN'],
       });
@@ -279,7 +279,7 @@
       currentRole = user.role_name || 'SUPER_ADMIN';
       if (currentRole === 'HR_ADMIN') {
         document.getElementById('pageTitle').textContent = 'HR Operations Dashboard';
-        document.getElementById('pageBreadcrumb').textContent = 'PEOPLY / People & Culture';
+        document.getElementById('pageBreadcrumb').textContent = 'ZYRA / People & Culture';
         document.getElementById('activityPanelTitle').textContent = 'Recent HR Activity';
         document.getElementById('dashboardHeaderActions').innerHTML = `
           <a href="employees.html" class="btn-peoply"><i data-lucide="user-plus" style="width:16px;"></i> Add Employee</a>
@@ -289,7 +289,7 @@
         `;
       } else {
         document.getElementById('pageTitle').textContent = 'Super Admin Executive Dashboard';
-        document.getElementById('pageBreadcrumb').textContent = 'PEOPLY / Executive & System Control';
+        document.getElementById('pageBreadcrumb').textContent = 'ZYRA / Executive & System Control';
         document.getElementById('dashboardHeaderActions').innerHTML = `
           <a href="employees.html" class="btn-peoply"><i data-lucide="user-plus" style="width:16px;"></i> Add Employee</a>
           <a href="payroll.html" class="btn-peoply-outline"><i data-lucide="wallet" style="width:16px;"></i> Run Payroll</a>

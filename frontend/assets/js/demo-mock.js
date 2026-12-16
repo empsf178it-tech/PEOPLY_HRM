@@ -74,7 +74,7 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
   ];
 
   const HOLIDAYS = [
-    { id: 1, name: 'PEOPLY Foundation Day', date: '2026-12-22', holiday_type: 'COMPANY' },
+    { id: 1, name: 'ZYRA Foundation Day', date: '2026-12-22', holiday_type: 'COMPANY' },
     { id: 2, name: 'Christmas Day', date: '2026-12-25', holiday_type: 'PUBLIC' },
   ];
 
@@ -127,17 +127,17 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
   ];
 
   const NOTIFICATIONS = [
-    { id: 1, title: 'Welcome to PEOPLY', message: 'Frontend demo mode active.', is_read: false, created_at: new Date().toISOString() },
+    { id: 1, title: 'Welcome to ZYRA', message: 'Frontend demo mode active.', is_read: false, created_at: new Date().toISOString() },
     { id: 2, title: 'Payroll Processed', message: 'November 2026 payslips are ready for download.', is_read: false, created_at: '2026-12-01T10:00:00Z' },
   ];
 
   const ANNOUNCEMENTS = [
-    { id: 1, title: 'Welcome to PEOPLY Enterprise HRMS', priority: 'HIGH', content: 'All attendance, leave requests, and payslips are centralized on PEOPLY.', created_at: '2026-12-01' },
-    { id: 2, title: 'Year-End Holiday Schedule', priority: 'NORMAL', content: 'PEOPLY Foundation Day (Dec 22) and Christmas Day (Dec 25) are company holidays.', created_at: '2026-12-05' },
+    { id: 1, title: 'Welcome to ZYRA Enterprise HRMS', priority: 'HIGH', content: 'All attendance, leave requests, and payslips are centralized on ZYRA.', created_at: '2026-12-01' },
+    { id: 2, title: 'Year-End Holiday Schedule', priority: 'NORMAL', content: 'ZYRA Foundation Day (Dec 22) and Christmas Day (Dec 25) are company holidays.', created_at: '2026-12-05' },
   ];
 
   const SETTINGS = {
-    company_name: 'PEOPLY Technologies Pvt. Ltd.',
+    company_name: 'ZYRA Technologies Pvt. Ltd.',
     tagline: 'People. Work. Growth.',
     email: 'hr@peoply.local',
     phone: '+91 80 4123 9800',
@@ -321,38 +321,38 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     ops.push('0.8 w');
     rect(M, 130, CW, 672, 'S');
 
-    // Header Banner (#1C1917)
-    rgbFill(28, 25, 23);
+    // Header Banner (#18181B)
+    rgbFill(24, 24, 27);
     rect(M, 722, CW, 80, 'f');
-    // Orange bottom accent bar (#FF6B00)
-    rgbFill(255, 107, 0);
+    // Crimson bottom accent bar (#DC2626)
+    rgbFill(220, 38, 38);
     rect(M, 719, CW, 3, 'f');
 
     // Brand Left
     rgbFill(255, 255, 255);
-    text(M + 18, 766, 'PEOPLY', 'F2', 18);
-    rgbFill(253, 186, 116);
+    text(M + 18, 766, 'ZYRA', 'F2', 18);
+    rgbFill(252, 211, 77);
     text(M + 18, 750, 'People. Work. Growth.', 'F1', 8.5);
     rgbFill(214, 211, 209);
-    text(M + 18, 735, 'PEOPLY Enterprise HRMS  |  Bengaluru, India', 'F1', 8);
+    text(M + 18, 735, 'ZYRA Enterprise HRMS  |  Bengaluru, India', 'F1', 8);
 
     // Payslip Title Right
-    rgbFill(255, 149, 0);
+    rgbFill(245, 158, 11);
     textRight(M + CW - 18, 766, 'SALARY PAYSLIP', 'F2', 13);
     rgbFill(255, 255, 255);
     textRight(M + CW - 18, 750, `${monthName} ${rec.year}`, 'F2', 9.5);
     rgbFill(214, 211, 209);
     textRight(M + CW - 18, 735, `Ref: ${refNo}`, 'F1', 8);
 
-    // Pay Period / Status Strip (#FFF7ED)
-    rgbFill(255, 247, 237);
-    rgbStroke(254, 215, 170);
+    // Pay Period / Status Strip (#FEF2F2)
+    rgbFill(254, 242, 242);
+    rgbStroke(254, 202, 202);
     ops.push('0.8 w');
     rect(M + 16, 680, CW - 32, 26, 'B');
     rgbFill(87, 83, 78);
     text(M + 26, 689, `Pay Period: ${monthName} ${rec.year}`, 'F2', 8.5);
     text(M + 215, 689, 'Paid Days: 22 / 22', 'F1', 8.5);
-    rgbFill(234, 88, 12);
+    rgbFill(185, 28, 28);
     textRight(M + CW - 26, 689, `Status: ${rec.status || 'PAID'}`, 'F2', 8.5);
 
     // Section: Employee Details
@@ -458,22 +458,22 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     textRight(tblX + tblW - 8, totBot + 8, fmt(totalDed), 'F2', 8.8);
     curY = totBot;
 
-    // Net Payable Box (#FFF7ED with #FF6B00 left bar)
+    // Net Payable Box (#FEF2F2 with #DC2626 left bar)
     curY -= 20;
     const netH = 56;
     const netBot = curY - netH;
-    rgbFill(255, 247, 237);
-    rgbStroke(254, 215, 170);
+    rgbFill(254, 242, 242);
+    rgbStroke(254, 202, 202);
     ops.push('1.0 w');
     rect(tblX, netBot, tblW, netH, 'B');
-    rgbFill(255, 107, 0);
+    rgbFill(220, 38, 38);
     rect(tblX, netBot, 4, netH, 'f');
 
     rgbFill(87, 83, 78);
     text(tblX + 14, netBot + 36, 'NET PAYABLE SALARY', 'F2', 8.5);
     rgbFill(28, 25, 23);
     text(tblX + 14, netBot + 16, `In Words: ${numberToWordsINR(net)}`, 'F1', 8.0);
-    rgbFill(234, 88, 12);
+    rgbFill(185, 28, 28);
     textRight(tblX + tblW - 14, netBot + 24, `INR ${fmt(net)}`, 'F2', 15);
 
     // Footer
@@ -481,7 +481,7 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     ops.push('0.6 w');
     line(tblX, 185, tblX + tblW, 185);
     rgbFill(120, 113, 108);
-    text(tblX, 168, 'This is a computer-generated payslip from PEOPLY HRMS and does not require a physical signature.', 'F1', 7.8);
+    text(tblX, 168, 'This is a computer-generated payslip from ZYRA HRMS and does not require a physical signature.', 'F1', 7.8);
     text(tblX, 154, 'Confidential  |  For Employee Use Only', 'F1', 7.5);
 
     const stream = ops.join('\n');
@@ -971,7 +971,7 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     if (path.startsWith('/documents/') && path.endsWith('/download/')) {
       const id = Number(path.split('/')[2]);
       const doc = DOCUMENTS.find((d) => d.id === id) || DOCUMENTS[0];
-      const pdfBytes = buildSimplePdf('PEOPLY DOCUMENT', [
+      const pdfBytes = buildSimplePdf('ZYRA DOCUMENT', [
         `Title      : ${doc.title}`,
         `Employee   : ${doc.employee_name}`,
         `Category   : ${doc.category}`,
