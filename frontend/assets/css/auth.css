@@ -118,6 +118,22 @@
   color: var(--champagne-gold);
 }
 
+.zyra-wordmark-light {
+  display: inline-block;
+}
+
+.zyra-wordmark-dark {
+  display: none;
+}
+
+[data-theme="dark"] .zyra-wordmark-light {
+  display: none;
+}
+
+[data-theme="dark"] .zyra-wordmark-dark {
+  display: inline-block;
+}
+
 .auth-card-anim {
   border-radius: 16px;
   animation: authCardEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;

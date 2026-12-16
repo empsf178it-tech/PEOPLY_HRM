@@ -47,8 +47,9 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(220, 38, 38, 0.45);
+  background: #141418;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
