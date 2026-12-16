@@ -254,6 +254,262 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     return bytes;
   }
 
+  function numberToWordsINR(num) {
+    const n = Math.round(Number(num) || 0);
+    if (n === 0) return 'Zero Rupees Only';
+    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+      'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    const twoDigits = (x) => (x < 20 ? ones[x] : tens[Math.floor(x / 10)] + (x % 10 ? ' ' + ones[x % 10] : ''));
+    const threeDigits = (x) => {
+      const h = Math.floor(x / 100);
+      const r = x % 100;
+      return (h ? ones[h] + ' Hundred' + (r ? ' ' : '') : '') + (r ? twoDigits(r) : '');
+    };
+    const parts = [];
+    const crore = Math.floor(n / 10000000);
+    const lakh = Math.floor((n % 10000000) / 100000);
+    const thousand = Math.floor((n % 100000) / 1000);
+    const rest = n % 1000;
+    if (crore) parts.push(twoDigits(crore) + ' Crore');
+    if (lakh) parts.push(twoDigits(lakh) + ' Lakh');
+    if (thousand) parts.push(twoDigits(thousand) + ' Thousand');
+    if (rest) parts.push(threeDigits(rest));
+    return parts.join(' ') + ' Rupees Only';
+  }
+
+  function buildPayslipPdf(rec, emp, sal) {
+    const clean = (s) => String(s ?? '').replace(/[^\x20-\x7E]/g, '-').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+    const fmt = (v) => Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const monthName = MONTHS[(Number(rec.month) || 1) - 1] || 'Month';
+    const refNo = `PSL-${rec.year}${String(rec.month).padStart(2, '0')}-${rec.employee_code}`;
+
+    const gross = Number(rec.gross_salary || 0);
+    const totalDed = Number(rec.total_deductions || 0);
+    const net = Number(rec.net_salary || (gross - totalDed));
+
+    const basic = sal ? Number(sal.basic_salary || 0) : Math.round(gross * 0.50);
+    const hra = sal ? Number(sal.hra || 0) : Math.round(gross * 0.25);
+    const special = Math.max(0, gross - basic - hra);
+
+    const pf = sal && sal.pf_applicable === false ? 0 : Math.min(1800, totalDed);
+    const pt = totalDed >= 2000 ? 200 : 0;
+    const tds = Math.max(0, totalDed - pf - pt);
+
+    const ops = [];
+    const rgbFill = (r, g, b) => ops.push(`${(r / 255).toFixed(3)} ${(g / 255).toFixed(3)} ${(b / 255).toFixed(3)} rg`);
+    const rgbStroke = (r, g, b) => ops.push(`${(r / 255).toFixed(3)} ${(g / 255).toFixed(3)} ${(b / 255).toFixed(3)} RG`);
+    const rect = (x, y, w, h, mode = 'f') => ops.push(`${x} ${y} ${w} ${h} re ${mode}`);
+    const line = (x1, y1, x2, y2) => ops.push(`${x1} ${y1} m ${x2} ${y2} l S`);
+    const text = (x, y, str, font = 'F1', size = 9) => {
+      ops.push(`BT /${font} ${size} Tf ${x} ${y} Td (${clean(str)}) Tj ET`);
+    };
+    const textRight = (xRight, y, str, font = 'F1', size = 9) => {
+      const raw = String(str ?? '');
+      const factor = font === 'F2' ? 0.58 : 0.50;
+      const approxW = raw.length * size * factor;
+      text((xRight - approxW).toFixed(1), y, raw, font, size);
+    };
+
+    const M = 40;
+    const PW = 595;
+    const CW = PW - 2 * M; // 515
+
+    // Outer page border card
+    rgbStroke(231, 229, 228);
+    ops.push('0.8 w');
+    rect(M, 130, CW, 672, 'S');
+
+    // Header Banner (#1C1917)
+    rgbFill(28, 25, 23);
+    rect(M, 722, CW, 80, 'f');
+    // Orange bottom accent bar (#FF6B00)
+    rgbFill(255, 107, 0);
+    rect(M, 719, CW, 3, 'f');
+
+    // Brand Left
+    rgbFill(255, 255, 255);
+    text(M + 18, 766, 'PEOPLY', 'F2', 18);
+    rgbFill(253, 186, 116);
+    text(M + 18, 750, 'People. Work. Growth.', 'F1', 8.5);
+    rgbFill(214, 211, 209);
+    text(M + 18, 735, 'PEOPLY Enterprise HRMS  |  Bengaluru, India', 'F1', 8);
+
+    // Payslip Title Right
+    rgbFill(255, 149, 0);
+    textRight(M + CW - 18, 766, 'SALARY PAYSLIP', 'F2', 13);
+    rgbFill(255, 255, 255);
+    textRight(M + CW - 18, 750, `${monthName} ${rec.year}`, 'F2', 9.5);
+    rgbFill(214, 211, 209);
+    textRight(M + CW - 18, 735, `Ref: ${refNo}`, 'F1', 8);
+
+    // Pay Period / Status Strip (#FFF7ED)
+    rgbFill(255, 247, 237);
+    rgbStroke(254, 215, 170);
+    ops.push('0.8 w');
+    rect(M + 16, 680, CW - 32, 26, 'B');
+    rgbFill(87, 83, 78);
+    text(M + 26, 689, `Pay Period: ${monthName} ${rec.year}`, 'F2', 8.5);
+    text(M + 215, 689, 'Paid Days: 22 / 22', 'F1', 8.5);
+    rgbFill(234, 88, 12);
+    textRight(M + CW - 26, 689, `Status: ${rec.status || 'PAID'}`, 'F2', 8.5);
+
+    // Section: Employee Details
+    rgbFill(28, 25, 23);
+    text(M + 16, 656, 'EMPLOYEE DETAILS', 'F2', 9.5);
+
+    const empRows = [
+      ['Employee ID', rec.employee_code || emp?.employee_id || '-', 'Employee Name', rec.employee_name || emp?.full_name || '-'],
+      ['Department', emp?.department_name || 'Engineering', 'Designation', emp?.designation_title || 'Software Engineer'],
+      ['Date of Joining', emp?.joining_date || '-', 'Bank Name', emp?.bank_name || 'HDFC Bank'],
+      ['Work Email', emp?.email || '-', 'Employment Type', (emp?.employment_type || 'FULL_TIME').replace('_', ' ')],
+    ];
+    const rowH = 22;
+    const cW1 = 88;
+    const cW2 = 153.5;
+    const tblX = M + 16;
+    const tblW = CW - 32; // 483
+    let curY = 648;
+
+    empRows.forEach((r) => {
+      const yBot = curY - rowH;
+      // Label cells shaded
+      rgbFill(245, 245, 244);
+      rect(tblX, yBot, cW1, rowH, 'f');
+      rect(tblX + cW1 + cW2, yBot, cW1, rowH, 'f');
+      // Borders
+      rgbStroke(231, 229, 228);
+      ops.push('0.6 w');
+      rect(tblX, yBot, tblW, rowH, 'S');
+      line(tblX + cW1, yBot, tblX + cW1, curY);
+      line(tblX + cW1 + cW2, yBot, tblX + cW1 + cW2, curY);
+      line(tblX + cW1 * 2 + cW2, yBot, tblX + cW1 * 2 + cW2, curY);
+
+      rgbFill(87, 83, 78);
+      text(tblX + 7, yBot + 7, r[0], 'F1', 8.2);
+      text(tblX + cW1 + cW2 + 7, yBot + 7, r[2], 'F1', 8.2);
+      rgbFill(28, 25, 23);
+      text(tblX + cW1 + 7, yBot + 7, r[1], 'F2', 8.2);
+      text(tblX + cW1 * 2 + cW2 + 7, yBot + 7, r[3], 'F2', 8.2);
+      curY = yBot;
+    });
+
+    // Section: Earnings & Deductions Table
+    curY -= 24;
+    rgbFill(28, 25, 23);
+    text(tblX, curY, 'EARNINGS & DEDUCTIONS BREAKDOWN', 'F2', 9.5);
+    curY -= 8;
+
+    const halfW = tblW / 2; // 241.5
+    const amtCol = 85;
+    const lblCol = halfW - amtCol; // 156.5
+
+    // Table Header
+    rgbFill(28, 25, 23);
+    rect(tblX, curY - 24, tblW, 24, 'f');
+    rgbFill(255, 255, 255);
+    text(tblX + 8, curY - 15, 'Earnings', 'F2', 8.5);
+    textRight(tblX + halfW - 8, curY - 15, 'Amount (INR)', 'F2', 8.5);
+    text(tblX + halfW + 8, curY - 15, 'Deductions', 'F2', 8.5);
+    textRight(tblX + tblW - 8, curY - 15, 'Amount (INR)', 'F2', 8.5);
+    curY -= 24;
+
+    const finRows = [
+      ['Basic Salary', fmt(basic), 'Provident Fund (PF)', fmt(pf)],
+      ['House Rent Allowance (HRA)', fmt(hra), 'Professional Tax (PT)', fmt(pt)],
+      ['Special Allowance', fmt(special), 'Income Tax (TDS)', fmt(tds)],
+      ['Overtime / Bonus', fmt(0), 'ESI / Other Deductions', fmt(0)],
+    ];
+
+    finRows.forEach((r, idx) => {
+      const yBot = curY - 22;
+      if (idx % 2 === 1) {
+        rgbFill(250, 250, 249);
+        rect(tblX, yBot, tblW, 22, 'f');
+      }
+      rgbStroke(231, 229, 228);
+      ops.push('0.6 w');
+      rect(tblX, yBot, tblW, 22, 'S');
+      line(tblX + halfW, yBot, tblX + halfW, curY);
+      line(tblX + lblCol, yBot, tblX + lblCol, curY);
+      line(tblX + halfW + lblCol, yBot, tblX + halfW + lblCol, curY);
+
+      rgbFill(55, 65, 81);
+      text(tblX + 8, yBot + 7, r[0], 'F1', 8.3);
+      text(tblX + halfW + 8, yBot + 7, r[2], 'F1', 8.3);
+      rgbFill(28, 25, 23);
+      textRight(tblX + halfW - 8, yBot + 7, r[1], 'F1', 8.3);
+      textRight(tblX + tblW - 8, yBot + 7, r[3], 'F1', 8.3);
+      curY = yBot;
+    });
+
+    // Totals Row
+    const totBot = curY - 24;
+    rgbFill(245, 245, 244);
+    rgbStroke(214, 211, 209);
+    ops.push('0.8 w');
+    rect(tblX, totBot, tblW, 24, 'B');
+    line(tblX + halfW, totBot, tblX + halfW, curY);
+    rgbFill(28, 25, 23);
+    text(tblX + 8, totBot + 8, 'Gross Earnings', 'F2', 8.8);
+    textRight(tblX + halfW - 8, totBot + 8, fmt(gross), 'F2', 8.8);
+    text(tblX + halfW + 8, totBot + 8, 'Total Deductions', 'F2', 8.8);
+    textRight(tblX + tblW - 8, totBot + 8, fmt(totalDed), 'F2', 8.8);
+    curY = totBot;
+
+    // Net Payable Box (#FFF7ED with #FF6B00 left bar)
+    curY -= 20;
+    const netH = 56;
+    const netBot = curY - netH;
+    rgbFill(255, 247, 237);
+    rgbStroke(254, 215, 170);
+    ops.push('1.0 w');
+    rect(tblX, netBot, tblW, netH, 'B');
+    rgbFill(255, 107, 0);
+    rect(tblX, netBot, 4, netH, 'f');
+
+    rgbFill(87, 83, 78);
+    text(tblX + 14, netBot + 36, 'NET PAYABLE SALARY', 'F2', 8.5);
+    rgbFill(28, 25, 23);
+    text(tblX + 14, netBot + 16, `In Words: ${numberToWordsINR(net)}`, 'F1', 8.0);
+    rgbFill(234, 88, 12);
+    textRight(tblX + tblW - 14, netBot + 24, `INR ${fmt(net)}`, 'F2', 15);
+
+    // Footer
+    rgbStroke(231, 229, 228);
+    ops.push('0.6 w');
+    line(tblX, 185, tblX + tblW, 185);
+    rgbFill(120, 113, 108);
+    text(tblX, 168, 'This is a computer-generated payslip from PEOPLY HRMS and does not require a physical signature.', 'F1', 7.8);
+    text(tblX, 154, 'Confidential  |  For Employee Use Only', 'F1', 7.5);
+
+    const stream = ops.join('\n');
+    const objects = [
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n',
+      `4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`,
+      '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+      '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
+    ];
+    let pdf = '%PDF-1.4\n';
+    const offsets = [0];
+    objects.forEach((obj) => {
+      offsets.push(pdf.length);
+      pdf += obj;
+    });
+    const xrefStart = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= objects.length; i++) {
+      pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+    const bytes = new Uint8Array(pdf.length);
+    for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+    return bytes;
+  }
+
   function currentUser() {
     try { return JSON.parse(localStorage.getItem('peoply_user')) || USERS['employee@peoply.local']; }
     catch { return USERS['employee@peoply.local']; }
@@ -665,15 +921,9 @@ var PeoplyDemoMock = window.PeoplyDemoMock = (() => {
     if (path.startsWith('/payroll/records/') && path.endsWith('/download_payslip/')) {
       const id = Number(path.split('/')[3]);
       const rec = PAYROLL_RECORDS.find((p) => p.id === id) || PAYROLL_RECORDS[0];
-      const pdfBytes = buildSimplePdf('PEOPLY ENTERPRISE HRMS - PAYSLIP', [
-        `Employee         : ${rec.employee_name} (${rec.employee_code})`,
-        `Pay Period       : ${String(rec.month).padStart(2, '0')}/${rec.year}`,
-        `Payment Status   : ${rec.status}`,
-        '------------------------------------------------------------',
-        `Gross Salary     : INR ${rec.gross_salary}`,
-        `Total Deductions : INR ${rec.total_deductions}`,
-        `Net Salary       : INR ${rec.net_salary}`,
-      ]);
+      const emp = EMPLOYEES.find((e) => e.id === rec.employee || e.employee_id === rec.employee_code) || null;
+      const sal = SALARY_STRUCTURES.find((s) => s.employee === rec.employee) || null;
+      const pdfBytes = buildPayslipPdf(rec, emp, sal);
       return { _demoDownload: true, content: pdfBytes, mimeType: 'application/pdf', filename: `payslip_${rec.employee_code}_${rec.month}_${rec.year}.pdf` };
     }
     if (path === '/payroll/structures/') {

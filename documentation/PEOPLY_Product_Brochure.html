@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PEOPLY — Product Brochure</title>
+  <link rel="icon" type="image/svg+xml" href="../frontend/assets/images/peoply-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand: #FF6B00;
+      --brand-dark: #EA580C;
+      --ivory: #FFF7ED;
+      --charcoal: #1C1917;
+      --muted: #57534E;
+      --border: #E7E5E4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--charcoal);
+      background: #F5F5F4;
+      line-height: 1.55;
+      padding: 28px 16px;
+    }
+    .toolbar {
+      max-width: 900px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--charcoal);
+      color: #FFF7ED;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+    .print-btn {
+      background: var(--brand);
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page {
+      max-width: 900px;
+      margin: 0 auto 24px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(28, 25, 23, 0.08);
+      overflow: hidden;
+    }
+    .cover {
+      background: linear-gradient(135deg, #1C1917 0%, #292524 100%);
+      color: #FFF7ED;
+      padding: 42px 44px;
+      border-bottom: 5px solid var(--brand);
+      text-align: center;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    .brand-row strong {
+      font-family: 'Manrope', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-row span {
+      display: block;
+      font-size: 0.8rem;
+      color: #FDBA74;
+    }
+    .cover h1 {
+      font-family: 'Manrope', sans-serif;
+      font-size: 2.3rem;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .cover h1 em {
+      font-style: normal;
+      color: #FF9500;
+    }
+    .cover p {
+      color: #D6D3D1;
+      max-width: 680px;
+      margin: 0 auto;
+      font-size: 1rem;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .stats-bar div strong {
+      display: block;
+      font-family: 'Manrope', sans-serif;
+      font-size: 1.4rem;
+      color: #FF9500;
+    }
+    .stats-bar div span {
+      font-size: 0.8rem;
+      color: #D6D3D1;
+    }
+    .content {
+      padding: 36px 44px;
+    }
+    h2 {
+      font-family: 'Manrope', sans-serif;
+      font-size: 1.35rem;
+      margin-bottom: 14px;
+      color: var(--charcoal);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2::before {
+      content: '';
+      width: 5px;
+      height: 22px;
+      background: var(--brand);
+      border-radius: 3px;
+    }
+    .section-gap {
+      margin-bottom: 32px;
+    }
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .role-box {
+      background: var(--ivory);
+      border: 1px solid #FED7AA;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .role-box h3 {
+      font-family: 'Manrope', sans-serif;
+      font-size: 1rem;
+      color: var(--brand-dark);
+      margin-bottom: 6px;
+    }
+    .role-box p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .mod-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 17px;
+    }
+    .mod-card strong {
+      display: block;
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+      color: var(--charcoal);
+    }
+    .mod-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .benefits {
+      background: #FAFAF9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 24px;
+    }
+    .benefits div {
+      font-size: 0.9rem;
+    }
+    .benefits strong {
+      color: var(--brand-dark);
+    }
+    .footer-note {
+      background: var(--charcoal);
+      color: #FFF7ED;
+      padding: 18px 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .toolbar { display: none; }
+      .page { box-shadow: none; margin: 0; border-radius: 0; }
+      .mod-card, .role-box { break-inside: avoid; }
+    }
+    @media (max-width: 720px) {
+      .roles-grid, .modules-grid, .benefits, .stats-bar { grid-template-columns: 1fr; }
+      .cover, .content, .footer-note { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>PEOPLY Product Brochure</strong> — Ready to share or save as PDF</span>
+    <button class="print-btn" onclick="window.print()">Download / Print PDF</button>
+  </div>
+
+  <div class="page">
+    <header class="cover">
+      <div class="brand-row">
+        <img src="../frontend/assets/images/peoply-mark.svg" alt="PEOPLY" width="42" height="42">
+        <div>
+          <strong>PEOPLY</strong>
+          <span>People. Work. Growth.</span>
+        </div>
+      </div>
+      <h1>All-in-One <em>HRMS &amp; Indian Payroll</em> Software for Growing Teams</h1>
+      <p>Replace spreadsheets and scattered HR tools with one clean platform covering employee records, attendance, shifts, multi-level leaves, statutory payroll (PF, ESI, PT, TDS), recruitment, performance, and reports.</p>
+
+      <div class="stats-bar">
+        <div><strong>14+</strong><span>HR Modules</span></div>
+        <div><strong>4 Roles</strong><span>RBAC Secured</span></div>
+        <div><strong>1-Click</strong><span>PDF Payslips</span></div>
+        <div><strong>PF/ESI/TDS</strong><span>India Ready</span></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="section-gap">
+        <h2>3 Dedicated Portals for Your Whole Company</h2>
+        <div class="roles-grid">
+          <div class="role-box">
+            <h3>Super Admin &amp; HR</h3>
+            <p>Manage employees, departments, shifts, holidays, payroll runs, recruitment, documents, reports, and company policies.</p>
+          </div>
+          <div class="role-box">
+            <h3>Team Managers</h3>
+            <p>Monitor team attendance, check team leave calendars, approve Level-1 leave requests, and submit KPI reviews.</p>
+          </div>
+          <div class="role-box">
+            <h3>Employees</h3>
+            <p>Self-service check-in/out, leave applications &amp; balances, 1-click PDF payslips, announcements, and document access.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-gap">
+        <h2>Complete Software Features (14 Modules)</h2>
+        <div class="modules-grid">
+          <div class="mod-card">
+            <strong>1. Authentication &amp; Access Control</strong>
+            <p>Secure login, forgot/reset/change password, and strict role permissions (Super Admin, HR Admin, Manager, Employee).</p>
+          </div>
+          <div class="mod-card">
+            <strong>2. Live Role-Based Dashboards</strong>
+            <p>Real-time analytics and action cards tailored separately for Admin/HR, Managers, and Employees.</p>
+          </div>
+          <div class="mod-card">
+            <strong>3. Employee Directory &amp; Profiles</strong>
+            <p>Onboarding/offboarding, automated welcome mail with login credentials, structured profile tabs, photo upload, bank details, and emergency contacts.</p>
+          </div>
+          <div class="mod-card">
+            <strong>4. Departments &amp; Designations</strong>
+            <p>Organizational hierarchy, department heads, designations, and live team headcounts.</p>
+          </div>
+          <div class="mod-card">
+            <strong>5. Attendance Management</strong>
+            <p>Check-in/out, break tracking, late/early/overtime rules, correction requests, and visual attendance calendar.</p>
+          </div>
+          <div class="mod-card">
+            <strong>6. Shifts &amp; Holiday Calendar</strong>
+            <p>Assign team shifts, configure weekly offs, and publish company-wide holiday calendars.</p>
+          </div>
+          <div class="mod-card">
+            <strong>7. Multi-Level Leave Workflow</strong>
+            <p>Custom leave types, auto balances, and structured Employee → Manager → HR approval routing.</p>
+          </div>
+          <div class="mod-card">
+            <strong>8. Indian Statutory Payroll &amp; PDFs</strong>
+            <p>Salary structures with PF, ESI, PT, and TDS calculations, payroll processing, and 1-click PDF payslips.</p>
+          </div>
+          <div class="mod-card">
+            <strong>9. Recruitment &amp; 1-Click Onboarding</strong>
+            <p>Job openings, candidate pipeline, interviews, and 1-click conversion of hired candidates into employees.</p>
+          </div>
+          <div class="mod-card">
+            <strong>10. Performance &amp; KPIs</strong>
+            <p>Goal setting, KPI tracking, manager feedback, ratings, and full review history.</p>
+          </div>
+          <div class="mod-card">
+            <strong>11. Document Vault</strong>
+            <p>Categorized employee records, expiry tracking, and secure role-based document downloads.</p>
+          </div>
+          <div class="mod-card">
+            <strong>12. Notifications, Email &amp; Announcements</strong>
+            <p>In-app notifications with read/unread state, automated welcome mail &amp; HR email alerts (onboarding, leave updates, password resets), plus company-wide HR announcements.</p>
+          </div>
+          <div class="mod-card">
+            <strong>13. Reports &amp; Analytics</strong>
+            <p>Interactive visual dashboards with 1-click PDF &amp; Excel exports for HR and audits.</p>
+          </div>
+          <div class="mod-card">
+            <strong>14. Settings &amp; Theme Support</strong>
+            <p>Company profile, working hours, leave/attendance/payroll policies, roles, and Light/Dark mode.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Why Businesses Choose PEOPLY</h2>
+        <div class="benefits">
+          <div><strong>✓ Zero Spreadsheet Chaos:</strong> Attendance, leaves &amp; payroll stay synced automatically.</div>
+          <div><strong>✓ 100% India Compliance:</strong> Built-in PF, ESI, Professional Tax &amp; TDS support.</div>
+          <div><strong>✓ Less HR Burden:</strong> Employees download payslips &amp; check balances themselves.</div>
+          <div><strong>✓ Secure &amp; Scalable:</strong> Role-based access keeps salary and employee records protected.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <span><strong>PEOPLY HRMS</strong> • People. Work. Growth.</span>
+      <span>All-in-One HR &amp; Payroll Software</span>
+    </footer>
+  </div>
+</body>
+</html>
